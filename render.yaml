@@ -1,20 +1,50 @@
-# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 services:
   - type: web
     name: light-calc-4821
-    runtime: node
+    runtime: docker
     plan: free
     region: singapore
-    buildCommand: corepack enable && pnpm install --frozen-lockfile
-    startCommand: node src/index.js
-    healthCheckPath: /healthz
-    autoDeployTrigger: commit
+    dockerfilePath: ./proxy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /.well-known/sonsisearch-diagnostics
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: NODE_VERSION
-        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      # Existing light-calc-4821 passphrase; the server also accepts
+      # HALCYON_PASSWORD if it is ever set instead.
       - key: ACCESS_PASSPHRASE
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: HALCYON_ALLOWED_PORTS
+        value: 80,443
+      - key: HALCYON_RL_HTTP
+        value: "180"
+      - key: HALCYON_RL_LOGIN
+        value: "10"
+      - key: HALCYON_RL_WISP
+        value: "30"
+      - key: HALCYON_MAX_CONN
+        value: "16"
+      - key: HALCYON_MAX_STREAMS
+        value: "32"
+      - key: HALCYON_MAX_STREAMS_PER_HOST
+        value: "8"
+      - key: HALCYON_MAX_WS_MESSAGE_BYTES
+        value: "262144"
+      - key: HALCYON_CONNECT_TIMEOUT_MS
+        value: "15000"
+      - key: HALCYON_STREAM_IDLE_TIMEOUT_MS
+        value: "60000"
+      - key: HALCYON_MAX_STREAM_BYTES
+        value: "67108864"
+      - key: HALCYON_DENY_HOSTS
+        value: ""
+      - key: SONSI_PROXY_RL
+        value: "120"
+      - key: SONSI_PROXY_MAX_CONCURRENT
+        value: "8"
+      - key: SONSI_PROXY_MAX_RESPONSE_BYTES
+        value: "8388608"
+      - key: SONSI_PROXY_SELF_HOSTS
+        value: light-calc-4821.onrender.com

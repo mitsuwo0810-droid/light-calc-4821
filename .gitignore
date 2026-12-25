@@ -1,3 +1,9 @@
-node_modules
-.DS_Store
-scramjet/
+node_modules/
+.next/
+out/
+dist/
+.env*
+!.env.example
+convex/_generated/
+npm-debug.log*
+*.tsbuildinfo

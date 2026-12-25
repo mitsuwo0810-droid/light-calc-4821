@@ -1,103 +1,42 @@
-# 軽量電卓アプリ (light-calc-4821)
+# Onjin Search V2
 
-Modified on 2026-12-25 from MercuryWorkshop/Scramjet-App
-(commit f6f83cbc93091e47b9c357eb00ea289828aedf94).
+Onjin Search V2 serves its Next.js search and browser interface together with the Halcyon/Scramjet proxy in one Render Docker Web Service. The Next.js app is the service homepage; Halcyon is mounted at `/proxy` as the browser engine. DuckDuckGo is the default search engine; Startpage, Brave Search, and Yahoo can be selected in Settings. History, bookmarks, theme, and search engine preference stay in the browser's local storage.
 
-The top page is a calculator. The browser interface is available only after
-entering the passphrase configured by the operator. This modified version is
-licensed under AGPL-3.0; see `LICENSE` and `/credits.html`. When deploying it,
-provide users with access to the corresponding source of the deployed version.
+The integrated Render service is available at [sonsi-search-v2.onrender.com](https://sonsi-search-v2.onrender.com).
 
-## Configuration
+Search results open through the integrated same-domain reader at `/proxy/https/example.com/path`. This slash-separated route avoids address-bar normalization of `https://` inside a path. It resolves and pins public DNS addresses, rejects private/reserved destinations and unsafe redirects, strips user credentials, rewrites common HTML/CSS URLs, and uses a bounded in-memory cache. Halcyon's existing `/proxy` shell remains available.
 
-Required environment variables:
+## Local setup
 
-- `ACCESS_PASSPHRASE`: long passphrase chosen by the operator. If unset, the
-  browser interface stays closed.
-- `SESSION_SECRET`: a random secret of at least 32 characters used to sign
-  the session cookie. Render can generate this value from `render.yaml`.
+1. Install Node.js 22 or later.
+2. Run `npm install` and `npm run dev` to work on the Next.js interface.
+3. For the integrated app and proxy, install the dependencies in `proxy/upstream` and run `npm start` from that directory with `HOST=127.0.0.1` and `PORT=8090`.
+4. Open `http://localhost:8090` for the integrated service, or `http://localhost:3000` for UI-only development. Set `NEXT_PUBLIC_PROXY_URL` in `.env.local` when the UI and proxy use different origins.
 
-Do not commit either value to Git.
+## Render deployment
 
-## Render
+Create a Docker Web Service from `render.yaml` or connect `proxy/Dockerfile` with the repository root as its build context. The image builds Next.js and Halcyon together and starts the integrated Node server. Set `HALCYON_PASSWORD` before exposing the service publicly. The service binds to Render's `PORT`; the main Onjin Search UI is at `/` and the embedded proxy shell is at `/proxy`.
 
-`render.yaml` defines a free Node web service named `light-calc-4821`.
-Render prompts for `ACCESS_PASSPHRASE` during Blueprint creation and generates
-`SESSION_SECRET` automatically.
+Wisp needs WebSocket upgrades enabled through any fronting CDN. Users on networks that block Wisp can choose Bare in the proxy's settings; Bare requires `HALCYON_PASSWORD` and makes target TLS visible to the proxy service. The Halcyon diagnostic panel reports connection stages.
 
----
+## Convex
 
-<p align="center"><img src="https://raw.githubusercontent.com/MercuryWorkshop/scramjet/main/assets/scramjet.png" height="200"></p>
+Convex is not required for the MVP. The current UI stores browser history, bookmarks, theme, and search engine preference locally. Add authentication and ownership checks before syncing browsing data to a backend.
 
-<h1 align="center">Scramjet Demo</h1>
+## Security and license
 
-The demo implementation of <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a>, the most advanced web proxy.
+- Halcyon applies a password gate, destination-port allowlist, private/loopback/metadata protections, request limits, and response caps. Keep `HALCYON_PASSWORD` configured for public deployment.
+- The same-domain reader accepts GET/HEAD only, omits upstream cookies and authorization, rejects private/reserved DNS results (including mixed public/private answers), checks redirect destinations, and caps response size, rate, and concurrent requests. Its in-memory cache stores only small public HTML/CSS/script/image/font responses without `Set-Cookie` or private/no-store directives; entries expire after 1 minute for HTML, 10 minutes for CSS, and 1 hour for static assets. It is instance-local and clears on restart.
+- Halcyon's ad/tracker blocklist and allowlist remain scoped to Scramjet/Wisp traffic. The same-domain reader applies its own SSRF and abuse checks but does not yet follow the user's Halcyon ad-block preference.
+- Proxied documents receive a restrictive CSP sandbox with an opaque origin; scripts may render the page but cannot connect through fetch/XHR/WebSocket, submit forms, open popups, or navigate the top-level page. Common links, media, stylesheet, and inline CSS URLs are rewritten. JavaScript-generated URLs, service workers, many CSP-dependent apps, WebSockets, login/forms, downloads, streaming media, and pages requiring unsupported encodings may not work. Responses larger than 8 MiB are stopped by default (`SONSI_PROXY_MAX_RESPONSE_BYTES` can be lowered or raised deliberately).
+- Wisp keeps target-site TLS in the browser. Bare terminates target TLS on the proxy service.
+- Halcyon and the selected Scramjet 2.x dependencies use AGPL-3.0 family licenses. The optional Bare Server package is GPL-3.0 and Bare transport is LGPL-3.0. A modified network service must provide users the corresponding source under the applicable license terms. Keep upstream copyright notices and license files and publish the deployed source.
 
-<a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a> is an experimental interception based web proxy designed with security, developer friendliness, and performance in mind. This project is made to evade internet censorship and bypass arbitrary web browser restrictions.
+## Commands
 
-#### Refer to <a href="https://github.com/HeyPuter/browser.js">browser.js</a> where this project will now receive updates outside of just bypassing internet censorship.
-
-## Supported Sites
-
-Scramjet has CAPTCHA support! Some of the popular websites that Scramjet supports include:
-
-- [Google](https://google.com)
-- [Twitter](https://twitter.com)
-- [Instagram](https://instagram.com)
-- [Youtube](https://youtube.com)
-- [Spotify](https://spotify.com)
-- [Discord](https://discord.com)
-- [Reddit](https://reddit.com)
-- [GeForce NOW](https://play.geforcenow.com/)
-
-Ensure you are not hosting on a datacenter IP for CAPTCHAs to work reliably along with YouTube. Heavy amounts of traffic will make some sites NOT work on a single IP. Consider rotating IPs or routing through Wireguard using a project like <a href="https://github.com/whyvl/wireproxy">wireproxy</a>.
-
-## Setup / Usage
-
-You will need Node.js 16.x (and above) and Git installed; below is an example for Debian/Ubuntu setup.
-
+```sh
+npm run dev
+npm run typecheck
+npm run lint
+npm run build
 ```
-sudo apt update
-sudo apt upgrade
-sudo apt install curl git nginx
-
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-
-nvm install 20
-nvm use 20
-
-git clone https://github.com/MercuryWorkshop/Scramjet-App
-cd Scramjet-App
-```
-
-Install dependencies
-
-```
-pnpm install
-```
-
-Run the server
-
-```
-pnpm start
-```
-
-Resources for self-hosting:
-
-- https://github.com/nvm-sh/nvm
-- https://docs.titaniumnetwork.org/guides/nginx/
-- https://docs.titaniumnetwork.org/guides/vps-hosting/
-- https://docs.titaniumnetwork.org/guides/dns-setup/
-
-### HTTP Transport
-
-The example uses [libcurl-transport](https://github.com/MercuryWorkshop/libcurl-transport) to fetch proxied data encrypted.
-
-You may also want to use [epoxy-transport](https://github.com/MercuryWorkshop/epoxy-transport), a different way of fetching encrypted data.
-
-This example also now uses [wisp-js/server](https://www.npmjs.com/package/@mercuryworkshop/wisp-js) instead of the now outdated wisp-server-node. Please note that this can also be replaced with other wisp implementations like [wisp-server-python](https://github.com/MercuryWorkshop/wisp-server-python) which is highly recommended for production.
-
-See the [bare-mux](https://github.com/MercuryWorkshop/bare-mux) documentation for more information.

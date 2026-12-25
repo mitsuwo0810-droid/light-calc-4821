@@ -303,21 +303,21 @@ async function run() {
 	const unlocked = Boolean(status?.unlocked);
 	const expectProtected = unlocked ? [200] : [404];
 	const note = unlocked ? "" : "（未解除なので404が正常です）";
-	await checkFetch(protectedGroup, `SONSI search画面${note}`, "/app", expectProtected);
+	await checkFetch(protectedGroup, `SONSI search画面${note}`, "/browser", expectProtected);
+	await checkFetch(protectedGroup, `Halcyonプロキシ画面${note}`, "/proxy/", expectProtected);
 	await checkFetch(protectedGroup, `Service Worker本体${note}`, "/sw.js", expectProtected);
 	await checkFetch(
 		protectedGroup,
 		`Scramjet本体${note}`,
-		"/scram/scramjet.all.js",
+		"/scram/scramjet.js",
 		expectProtected,
 		{ method: "HEAD" }
 	);
 	await checkFetch(
 		protectedGroup,
-		`BareMux Worker${note}`,
-		"/baremux/worker.js",
-		expectProtected,
-		{ method: "HEAD" }
+		"SonsiSearch診断プローブ",
+		"/.well-known/sonsisearch-diagnostics",
+		[200]
 	);
 	await checkWebSocket(protectedGroup);
 

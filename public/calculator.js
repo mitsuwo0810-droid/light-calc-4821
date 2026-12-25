@@ -298,7 +298,7 @@
 				return;
 			}
 			// Verify the session cookie actually stuck before navigating;
-			// otherwise /app is a bare 404 and the cause is invisible.
+			// otherwise the gate is a bare 404 and the cause is invisible.
 			const statusResponse = await fetch("/api/status", {
 				cache: "no-store",
 				credentials: "same-origin",
@@ -310,7 +310,7 @@
 					'<a href="/diagnostics.html">接続診断</a>で確認してください。';
 				return;
 			}
-			window.location.href = "/app";
+			window.location.href = "/";
 		} catch {
 			unlockError.innerHTML =
 				'接続できませんでした。<a href="/diagnostics.html">接続診断</a>で確認してください。';
