@@ -415,22 +415,7 @@
       const sw = await stage("service-worker", registerSw);
       await stage("scramjet-assets", () => loadScript(RUNTIME.scramjet));
       await stage("controller-assets", () => loadScript(RUNTIME.controllerApi));
-      let useBareTransport = localStorage.getItem("halcyon:transport") === "bare";
-      if (!useBareTransport && !(await probeWisp())) {
-        // Wisp WebSocket is unreachable (network filter or proxy rejection).
-        // Fall back to the Bare HTTP transport, which rides plain HTTPS,
-        // and remember the choice for this browser.
-        try {
-          await probeBareEgress();
-          useBareTransport = true;
-          localStorage.setItem("halcyon:transport", "bare");
-          reportDiagnostic("transport-mode", "ok",
-            "Wispに接続できないため、Bare HTTP方式へ自動で切り替えました");
-        } catch {
-          reportDiagnostic("transport-mode", "failed",
-            "WispにもBare HTTPにも接続できませんでした");
-        }
-      }
+      const useBareTransport = localStorage.getItem("halcyon:transport") === "bare";
       const transportAssets = await stage("transport-assets", async () => {
         if (useBareTransport) return loadBareTransportModule();
         await loadScript(RUNTIME.libcurl);
