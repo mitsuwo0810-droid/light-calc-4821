@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>でんたく</title>
+<style>body{font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0;color:#444;background:#fff}</style>
+<script src="/uv/uv.bundle.js"></script>
+<script src="/uv/uv.config.js"></script>
+<script src="/baremux/index.js"></script>
+</head>
+<body>
+<p id="msg">接続中…</p>
+<script>
+(async () => {
+  const msg = document.getElementById("msg");
+  const notify = (m) => { if (window.parent !== window) window.parent.postMessage(m, location.origin); };
+  try {
+    const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+    await connection.setTransport("/baremod/index.mjs", [location.origin + "/bare/"]);
+    await navigator.serviceWorker.register("/uv/sw.js", { scope: __uv$config.prefix });
+    await navigator.serviceWorker.ready;
+    notify({ type: "sonsisearch:ready" });
+    notify({ type: "sonsisearch:diagnostic", stage: "halcyon-app", state: "ok", detail: "Ultraviolet app is responding", at: Date.now() });
+    const target = new URLSearchParams(location.search).get("url");
+    if (target) {
+      location.href = __uv$config.prefix + __uv$config.encodeUrl(target);
+    } else {
+      msg.textContent = "準備完了";
+    }
+  } catch (error) {
+    msg.textContent = "接続に失敗しました: " + (error && error.message ? error.message : error);
+    notify({ type: "sonsisearch:diagnostic", stage: "runtime", state: "failed", detail: String(error && error.message || error), at: Date.now() });
+  }
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin) return;
+    const m = event.data || {};
+    if (m.type === "sonsisearch:navigate" && typeof m.url === "string") {
+      location.href = __uv$config.prefix + __uv$config.encodeUrl(m.url);
+    } else if (m.type === "sonsisearch:back") history.back();
+    else if (m.type === "sonsisearch:forward") history.forward();
+    else if (m.type === "sonsisearch:reload") location.reload();
+    else if (m.type === "sonsisearch:diagnose") {
+      notify({ type: "sonsisearch:diagnostic", stage: "halcyon-app", state: "ok", detail: "Ultraviolet app is responding", at: Date.now() });
+    }
+  });
+})();
+</script>
+</body>
+</html>

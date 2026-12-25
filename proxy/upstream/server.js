@@ -1097,6 +1097,22 @@ const server = http.createServer(async (req, res) => {
       return res.end(json);
     }
 
+    // Ultraviolet proxy (HTTPS/Bare only, no WebSocket) embedded by the
+    // Next.js Browser UI. Assets come from the installed packages.
+    if (path === "/uv" || path === "/uv/") return sendFile(res, join(publicDir, "uv/index.html"));
+    if (path.startsWith("/uv/") && !path.startsWith("/uv/service/")) {
+      const uvName = path.slice(4);
+      if (/^[a-z0-9._-]+$/i.test(uvName)) {
+        const local = join(publicDir, "uv", uvName);
+        if (existsSync(local)) return sendFile(res, local);
+        const dist = join(__dirname, "node_modules/@titaniumnetwork-dev/ultraviolet/dist", uvName);
+        if (existsSync(dist)) return sendFile(res, dist);
+      }
+    }
+    if (path === "/baremux/worker.js" || path === "/baremux/index.js" || path === "/baremux/index.mjs") {
+      return sendFile(res, join(__dirname, "node_modules/@mercuryworkshop/bare-mux/dist", path.split("/").pop()));
+    }
+
     // The proxy shell is embedded by the Next.js Browser UI at this route.
     if (path === "/proxy" || path === "/proxy/") return sendFile(res, join(publicDir, "index.html"));
     // Static site. Root belongs to Next.js when both apps are deployed together.
