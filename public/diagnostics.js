@@ -5,6 +5,7 @@ const summaryEl = document.getElementById("summary");
 const reportEl = document.getElementById("report");
 const runButton = document.getElementById("run");
 const copyButton = document.getElementById("copy");
+const resetButton = document.getElementById("reset");
 let reportText = "";
 
 function group(title) {
@@ -321,6 +322,83 @@ async function run() {
 	);
 	await checkWebSocket(protectedGroup);
 
+	// Bare HTTP fallback: token issuance and an actual egress fetch through
+	// the Bare server (the path used when Wisp WebSocket is blocked).
+	if (unlocked) {
+		try {
+			const { response, ms } = await timedFetch("/.well-known/halcyon-bare-token");
+			add(
+				protectedGroup,
+				response.ok ? "PASS" : "FAIL",
+				"Bareトークン発行",
+				`/.well-known/halcyon-bare-token → HTTP ${response.status} / ${ms}ms`
+			);
+			if (response.ok) {
+				const { token } = await response.json();
+				const nativeFetch = window.fetch.bind(window);
+				window.fetch = (input, init = {}) => {
+					let requestUrl;
+					try {
+						requestUrl = new URL(
+							input instanceof Request ? input.url : String(input),
+							location.href
+						);
+					} catch {
+						return nativeFetch(input, init);
+					}
+					if (
+						requestUrl.origin !== location.origin ||
+						!requestUrl.pathname.startsWith("/bare/")
+					) {
+						return nativeFetch(input, init);
+					}
+					const headers = new Headers(
+						init.headers || (input instanceof Request ? input.headers : undefined)
+					);
+					headers.set("Authorization", `Bearer ${token}`);
+					return nativeFetch(input, { ...init, headers });
+				};
+				try {
+					const { default: BareClient } = await import("/baremod/index.mjs");
+					const client = new BareClient(new URL("/bare/", location.href));
+					const started = performance.now();
+					const result = await client.request(
+						new URL("https://example.com/"),
+						"GET",
+						undefined,
+						[],
+						AbortSignal.timeout(15000)
+					);
+					const reader = result.body?.getReader();
+					let bytes = 0;
+					if (reader) {
+						const first = await reader.read();
+						bytes = first.value?.byteLength || 0;
+						await reader.cancel();
+					}
+					add(
+						protectedGroup,
+						result.status >= 200 && result.status < 400 && bytes > 0
+							? "PASS"
+							: "FAIL",
+						"Bare経由の外部取得",
+						`example.com → HTTP ${result.status} / ${bytes}bytes / ${Math.round(performance.now() - started)}ms`
+					);
+				} finally {
+					window.fetch = nativeFetch;
+				}
+			}
+		} catch (error) {
+			add(protectedGroup, "FAIL", "Bare HTTPフォールバック", errorDetail(error));
+		}
+		add(
+			protectedGroup,
+			"INFO",
+			"選択中の通信方式",
+			`halcyon:transport=${localStorage.getItem("halcyon:transport") || "(未設定=Wisp)"}`
+		);
+	}
+
 	// --- External reachability (filter comparison) ---
 	const external = group("外部サイト到達性（回線フィルタの比較用）");
 	for (const [name, url] of [
@@ -347,6 +425,26 @@ async function run() {
 	copyButton.disabled = false;
 	runButton.disabled = false;
 }
+
+resetButton.addEventListener("click", async () => {
+	resetButton.disabled = true;
+	resetButton.textContent = "リセット中…";
+	try {
+		localStorage.removeItem("halcyon:transport");
+		localStorage.removeItem("halcyon:wisp");
+		if ("serviceWorker" in navigator) {
+			const registrations = await navigator.serviceWorker.getRegistrations();
+			await Promise.all(registrations.map((r) => r.unregister()));
+		}
+		if ("caches" in window) {
+			const keys = await caches.keys();
+			await Promise.all(keys.map((key) => caches.delete(key)));
+		}
+	} catch {
+		/* best effort */
+	}
+	location.href = "/";
+});
 
 runButton.addEventListener("click", run);
 copyButton.addEventListener("click", async () => {
