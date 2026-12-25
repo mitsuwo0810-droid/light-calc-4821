@@ -1,10 +1,9 @@
-// Adapter: Ultraviolet passes request headers as an object, while
-// @mercuryworkshop/bare-transport expects an array of [name, value] pairs
-// and calls headers.push(...) (hence "headers.push is not a function").
-import BareClient from "/baremod/index.mjs";
-
-// The bare-mux worker fetch does not send cookies by default, so the
-// passphrase gate answered 404 "Not found". Force credentials on /bare/.
+// Adapter between Ultraviolet and @mercuryworkshop/bare-transport:
+// - UV passes request headers as an object; bare-transport expects an
+//   array of [name, value] pairs and calls headers.push(...).
+// - The bare-mux worker fetch must carry the passphrase-gate cookie,
+//   otherwise the gate answers 404 "Not found". bare-transport captures
+//   globalThis.fetch at import time, so wrap it before importing.
 const nativeFetch = self.fetch.bind(self);
 self.fetch = (input, init = {}) => {
   try {
@@ -15,6 +14,8 @@ self.fetch = (input, init = {}) => {
   } catch { /* fall through */ }
   return nativeFetch(input, init);
 };
+
+const { default: BareClient } = await import("/baremod/index.mjs");
 
 export default class BareTransportAdapter extends BareClient {
   async request(remote, method, body, headers, signal) {
