@@ -297,9 +297,23 @@
 				passphraseInput.select();
 				return;
 			}
+			// Verify the session cookie actually stuck before navigating;
+			// otherwise /app is a bare 404 and the cause is invisible.
+			const statusResponse = await fetch("/api/status", {
+				cache: "no-store",
+				credentials: "same-origin",
+			});
+			const status = await statusResponse.json().catch(() => null);
+			if (!status?.unlocked) {
+				unlockError.innerHTML =
+					"合言葉は合っていますが、Cookieが保存されていません。" +
+					'<a href="/diagnostics.html">接続診断</a>で確認してください。';
+				return;
+			}
 			window.location.href = "/app";
 		} catch {
-			unlockError.textContent = "接続できませんでした。";
+			unlockError.innerHTML =
+				'接続できませんでした。<a href="/diagnostics.html">接続診断</a>で確認してください。';
 		} finally {
 			submitButton.disabled = false;
 		}

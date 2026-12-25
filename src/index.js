@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
+import QRCode from "qrcode";
 
 import { scramjetPath } from "@mercuryworkshop/scramjet/path";
 import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
@@ -30,6 +31,13 @@ const PUBLIC_PATHS = new Set([
 	"/favicon.svg",
 	"/healthz",
 	"/api/unlock",
+	"/api/status",
+	"/api/cookie-test",
+	"/diagnostics.html",
+	"/diagnostics.css",
+	"/diagnostics.js",
+	"/share.js",
+	"/qr.svg",
 ]);
 
 logging.set_level(logging.NONE);
@@ -227,6 +235,54 @@ fastify.register(fastifyStatic, {
 
 fastify.get("/healthz", async () => ({ status: "ok" }));
 
+// Diagnostics support: reports only booleans and server time, never secrets
+// or cookie values.
+fastify.get("/api/status", async (req, reply) => {
+	reply.header("cache-control", "no-store");
+	return {
+		ok: true,
+		configured: Boolean(accessPassphrase() && sessionSecret()),
+		unlocked: isAuthenticated(req),
+		diagCookie: Boolean(parseCookies(req.headers.cookie).lc_diag),
+		serverTime: Date.now(),
+	};
+});
+
+fastify.get("/api/cookie-test", async (req, reply) => {
+	reply.header("cache-control", "no-store");
+	const secure =
+		process.env.NODE_ENV === "production" ||
+		req.headers["x-forwarded-proto"] === "https";
+	reply.header(
+		"set-cookie",
+		[
+			"lc_diag=1",
+			"Path=/",
+			"Max-Age=600",
+			"SameSite=Lax",
+			...(secure ? ["Secure"] : []),
+		].join("; ")
+	);
+	return { ok: true };
+});
+
+// QR code for sharing this site's top page. The encoded URL is always this
+// origin's root, never a caller-supplied value, and contains no passphrase.
+fastify.get("/qr.svg", async (req, reply) => {
+	const proto = req.headers["x-forwarded-proto"] === "https" ? "https" : req.protocol;
+	const url = `${proto}://${req.headers.host}/`;
+	const svg = await QRCode.toString(url, {
+		type: "svg",
+		margin: 2,
+		width: 480,
+		errorCorrectionLevel: "M",
+	});
+	return reply
+		.header("cache-control", "public, max-age=86400")
+		.type("image/svg+xml; charset=utf-8")
+		.send(svg);
+});
+
 fastify.get("/", async (req, reply) => {
 	return reply
 		.header("cache-control", "no-cache")
@@ -239,6 +295,10 @@ for (const file of [
 	"calculator.css",
 	"calculator.js",
 	"credits.html",
+	"diagnostics.html",
+	"diagnostics.css",
+	"diagnostics.js",
+	"share.js",
 	"favicon.svg",
 ]) {
 	fastify.get(`/${file}`, async (req, reply) => {

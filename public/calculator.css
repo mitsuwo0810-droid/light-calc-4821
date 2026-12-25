@@ -161,6 +161,7 @@ footer {
 footer a {
 	color: #7a8592;
 	text-decoration: none;
+	margin: 0 10px;
 }
 
 footer a:hover {

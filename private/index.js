@@ -11,6 +11,11 @@ const address = document.getElementById("sj-address");
  * @type {HTMLInputElement}
  */
 const searchEngine = document.getElementById("sj-search-engine");
+const submitButton = document.getElementById("sj-submit");
+/**
+ * @type {HTMLParagraphElement}
+ */
+const status = document.getElementById("sj-status");
 /**
  * @type {HTMLParagraphElement}
  */
@@ -34,31 +39,55 @@ scramjet.init();
 
 const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
 
-form.addEventListener("submit", async (event) => {
-	event.preventDefault();
-
+async function go(url) {
+	error.textContent = "";
+	errorCode.textContent = "";
+	submitButton.disabled = true;
 	try {
+		status.textContent = "Service Workerを登録しています…";
 		await registerSW();
 	} catch (err) {
-		error.textContent = "Failed to register service worker.";
+		status.textContent = "";
+		error.textContent =
+			"Service Workerの登録に失敗しました。接続診断で詳細を確認してください。";
 		errorCode.textContent = err.toString();
-		throw err;
+		submitButton.disabled = false;
+		return;
 	}
 
-	const url = search(address.value, searchEngine.value);
-
-	let wispUrl =
-		(location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
-	if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
-		await connection.setTransport("/libcurl/index.mjs", [
-			{ websocket: wispUrl },
-		]);
+	try {
+		status.textContent = "接続しています…";
+		const wispUrl =
+			(location.protocol === "https:" ? "wss" : "ws") +
+			"://" +
+			location.host +
+			"/wisp/";
+		if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
+			await connection.setTransport("/libcurl/index.mjs", [
+				{ websocket: wispUrl },
+			]);
+		}
+		const frame = scramjet.createFrame();
+		frame.frame.id = "sj-frame";
+		document.body.appendChild(frame.frame);
+		status.textContent = "";
+		frame.go(url);
+	} catch (err) {
+		status.textContent = "";
+		error.textContent =
+			"接続に失敗しました。接続診断でWisp WebSocketの項目を確認してください。";
+		errorCode.textContent = err.toString();
+		submitButton.disabled = false;
 	}
-	const frame = scramjet.createFrame();
-	frame.frame.id = "sj-frame";
-	document.body.appendChild(frame.frame);
-	frame.go(url);
+}
+
+form.addEventListener("submit", (event) => {
+	event.preventDefault();
+	const value = address.value.trim();
+	if (!value) return;
+	go(search(value, searchEngine.value));
 });
+
+for (const card of document.querySelectorAll(".site-card[data-url]")) {
+	card.addEventListener("click", () => go(card.dataset.url));
+}
