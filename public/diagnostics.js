@@ -81,7 +81,7 @@ function checkWebSocket(section) {
 			(location.protocol === "https:" ? "wss" : "ws") +
 			"://" +
 			location.host +
-			"/wisp/";
+			"/api/live/";
 		const started = performance.now();
 		let settled = false;
 		let socket;

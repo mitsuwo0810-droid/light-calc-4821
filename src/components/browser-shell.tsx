@@ -193,7 +193,7 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
       return;
     }
 
-    let probe: { embedAllowed: boolean; authenticationRequired: boolean } | null = null;
+    let probe: { embedAllowed: boolean; authenticationRequired: boolean; authenticated?: boolean } | null = null;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
     try {
@@ -201,15 +201,18 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
         method: "GET", cache: "no-store", credentials: "omit", signal: controller.signal,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const details = await response.json() as { embedAllowed: boolean; authenticationRequired: boolean };
+      const details = await response.json() as { embedAllowed: boolean; authenticationRequired: boolean; authenticated?: boolean };
       probe = details;
       updateDiagnostic("proxy", "ok", `HTTPS responded (${response.status}).`);
       updateDiagnostic("embed", details.embedAllowed ? "ok" : "fail", details.embedAllowed
         ? "This frontend origin is allowed by HALCYON_EMBED_ORIGINS."
         : "This frontend origin is missing from HALCYON_EMBED_ORIGINS in Render.");
-      updateDiagnostic("auth", details.authenticationRequired ? "warn" : "ok", details.authenticationRequired
-        ? "A passphrase is required. Unlock the proxy in this browser before embedding it."
-        : "No passphrase gate is configured.");
+      updateDiagnostic("auth", !details.authenticationRequired || details.authenticated ? "ok" : "warn",
+        !details.authenticationRequired
+          ? "No passphrase gate is configured."
+          : details.authenticated
+            ? "Passphrase gate is configured and this browser is unlocked."
+            : "A passphrase is required. Unlock the proxy in this browser before embedding it.");
     } catch (error) {
       const detail = error instanceof DOMException && error.name === "AbortError"
         ? "The proxy check timed out after 7 seconds. A network filter, DNS issue, or sleeping service may be blocking it."
@@ -220,7 +223,7 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
       clearTimeout(timeout);
     }
 
-    const wispUrl = `${proxy.replace(/^https:/, "wss:").replace(/^http:/, "ws:")}/wisp/`;
+    const wispUrl = `${proxy.replace(/^https:/, "wss:").replace(/^http:/, "ws:")}/api/live/`;
     try {
       await new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -242,7 +245,18 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
       });
       updateDiagnostic("websocket", "ok", "WSS handshake succeeded; this network allows the proxy tunnel.");
     } catch {
-      updateDiagnostic("websocket", "fail", "WSS handshake failed. A network filter may block WebSockets, or the proxy rejected the connection.");
+      let bareNote = "";
+      try {
+        const tokenResponse = await fetch(`${proxy}/.well-known/halcyon-bare-token`, {
+          cache: "no-store", credentials: "include",
+        });
+        bareNote = tokenResponse.ok
+          ? " Bare HTTP fallback over HTTPS is available and will be used automatically."
+          : ` Bare HTTP fallback is unavailable (HTTP ${tokenResponse.status}).`;
+      } catch {
+        bareNote = " Bare HTTP fallback check also failed.";
+      }
+      updateDiagnostic("websocket", "fail", `WSS handshake failed. A network filter may block WebSockets, or the proxy rejected the connection.${bareNote}`);
     }
 
     if (!target) {

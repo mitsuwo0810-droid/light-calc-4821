@@ -257,7 +257,7 @@
     const stored = localStorage.getItem("halcyon:wisp");
     if (stored) return stored;
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    return `${proto}//${location.host}/wisp/`;
+    return `${proto}//${location.host}/api/live/`;
   }
 
   let controllerPromise = null;
@@ -298,6 +298,31 @@
       throw error;
     });
     return bareTransportModulePromise;
+  }
+
+  // Quick Wisp reachability probe used for automatic transport fallback.
+  function probeWisp() {
+    return new Promise((resolve) => {
+      let settled = false;
+      let socket;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try { socket?.close(); } catch {}
+        resolve(ok);
+      };
+      const timer = setTimeout(() => finish(false), 5000);
+      try {
+        socket = new WebSocket(wispUrl(), "wisp-v2");
+      } catch {
+        finish(false);
+        return;
+      }
+      socket.addEventListener("open", () => finish(true));
+      socket.addEventListener("error", () => finish(false));
+      socket.addEventListener("close", () => finish(false));
+    });
   }
 
   async function probeBareEgress() {
@@ -390,7 +415,22 @@
       const sw = await stage("service-worker", registerSw);
       await stage("scramjet-assets", () => loadScript(RUNTIME.scramjet));
       await stage("controller-assets", () => loadScript(RUNTIME.controllerApi));
-      const useBareTransport = localStorage.getItem("halcyon:transport") === "bare";
+      let useBareTransport = localStorage.getItem("halcyon:transport") === "bare";
+      if (!useBareTransport && !(await probeWisp())) {
+        // Wisp WebSocket is unreachable (network filter or proxy rejection).
+        // Fall back to the Bare HTTP transport, which rides plain HTTPS,
+        // and remember the choice for this browser.
+        try {
+          await probeBareEgress();
+          useBareTransport = true;
+          localStorage.setItem("halcyon:transport", "bare");
+          reportDiagnostic("transport-mode", "ok",
+            "Wispに接続できないため、Bare HTTP方式へ自動で切り替えました");
+        } catch {
+          reportDiagnostic("transport-mode", "failed",
+            "WispにもBare HTTPにも接続できませんでした");
+        }
+      }
       const transportAssets = await stage("transport-assets", async () => {
         if (useBareTransport) return loadBareTransportModule();
         await loadScript(RUNTIME.libcurl);

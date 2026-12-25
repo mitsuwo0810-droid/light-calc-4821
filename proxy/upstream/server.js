@@ -1148,7 +1148,9 @@ server.on("upgrade", (req, socket, head) => {
     bareServer.routeUpgrade(req, socket, head).catch(() => socket.destroy());
     return;
   }
-  if (!req.url.endsWith("/wisp/")) {
+  // /api/live/ is the current client path (the literal /wisp/ path is
+  // blocked by some network filters); keep /wisp/ working for old clients.
+  if (!req.url.endsWith("/wisp/") && !req.url.endsWith("/api/live/")) {
     socket.end();
     return;
   }
