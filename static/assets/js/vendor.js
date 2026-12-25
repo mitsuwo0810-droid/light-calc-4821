@@ -2,6 +2,6 @@
 self.__deps = {
   baremux: "/baremux/index.mjs",
   baremuxWorker: "/baremux/worker.js",
-  epoxy: "/epoxy/index.mjs",
+  epoxy: "/epoxy-adapter.mjs?v=1",
   libcurl: "/libcurl/index.mjs",
 };
