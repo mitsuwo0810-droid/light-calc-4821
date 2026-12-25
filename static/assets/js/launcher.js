@@ -1,5 +1,5 @@
-const isGamesPage = window.location.pathname === "/games";
-const isAppsPage = window.location.pathname === "/apps";
+const isGamesPage = window.location.pathname === "/quiz";
+const isAppsPage = window.location.pathname === "/tools";
 
 function getStorageKey(baseKey) {
   if (isGamesPage) return `G${baseKey}`;
@@ -53,7 +53,7 @@ function handleAppClick(app) {
   // isInTabMode is declared in main.js
   if (app.local) {
     saveUrlToSession(selectedUrl);
-    window.location.href = isInTabMode ? selectedUrl : "tabs";
+    window.location.href = isInTabMode ? selectedUrl : "math";
   } else if (app.local2) {
     saveUrlToSession(selectedUrl);
     window.location.href = selectedUrl;

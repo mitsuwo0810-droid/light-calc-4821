@@ -16,12 +16,12 @@ const IS_WORKERS = typeof WebSocketPair !== "undefined";
 const { connect } = IS_WORKERS ? await import("cloudflare:sockets") : { connect: undefined };
 
 const routes = [
-  { path: "/apps", file: "apps.html" },
-  { path: "/games", file: "games.html" },
+  { path: "/tools", file: "apps.html" },
+  { path: "/quiz", file: "games.html" },
   { path: "/play.html", file: "games.html" },
-  { path: "/settings", file: "settings.html" },
-  { path: "/tabs", file: "tabs.html" },
-  { path: "/home", file: "home.html" },
+  { path: "/memo", file: "settings.html" },
+  { path: "/math", file: "tabs.html" },
+  { path: "/notes", file: "home.html" },
   { path: "/", file: "home.html" },
 ];
 
@@ -215,7 +215,7 @@ async function startNodeServer() {
       const info = await resolveVersionInfo();
       const settingsHtml = injectVersionInfo(readFileSync(path.join(SERVE_DIR, "settings.html"), "utf8"), info).html;
       const sendSettings = (_req, res) => res.type("html").send(settingsHtml);
-      app.get("/settings", sendSettings);
+      app.get("/memo", sendSettings);
       app.get("/settings.html", sendSettings);
     } catch (err) {
       console.warn(chalk.yellow(`Settings version injection skipped, serving placeholders: ${err.message}`));

@@ -59,10 +59,10 @@ const addressBar = (() => {
   let addressEditing = false;
 
   const INTERNAL_PAGES = {
-    home: { route: "/home", title: "New Tab", displayUrl: "interstellar://newtab" },
-    apps: { route: "/apps", title: "Apps", displayUrl: "interstellar://apps" },
-    games: { route: "/games", title: "Games", displayUrl: "interstellar://games" },
-    settings: { route: "/settings", title: "Settings", displayUrl: "interstellar://settings" },
+    home: { route: "/notes", title: "New Tab", displayUrl: "interstellar://newtab" },
+    apps: { route: "/tools", title: "Apps", displayUrl: "interstellar://apps" },
+    games: { route: "/quiz", title: "Games", displayUrl: "interstellar://games" },
+    settings: { route: "/memo", title: "Settings", displayUrl: "interstellar://settings" },
   };
 
   function internalPageForUrl(href) {

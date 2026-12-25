@@ -1090,7 +1090,7 @@ function initShimmeringDotsSource() {
 }
 
 function isTabsPage() {
-  return window.location.pathname === "/tabs";
+  return window.location.pathname === "/math";
 }
 
 if (!isTabsPage()) {

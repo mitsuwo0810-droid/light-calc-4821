@@ -120,8 +120,8 @@ function buildRedirects(pageRoutes) {
   // Cloudflare Pages cannot proxy the GitHub game stores
   const rules = PLATFORM === "cloudflare-pages" ? [] : Object.entries(ghGamesProxies()).map(([prefix, target]) => [`${prefix}*`, `${target}:splat`, "200"]);
   const tokenFile = token => `${token}.html`;
-  rules.push(["/", tokenFile(pageRoutes["/home"]), "200"]);
-  rules.push(["/play.html", tokenFile(pageRoutes["/games"]), "200"], ["/.runtime/*", "/404.html", "404!"]);
+  rules.push(["/", tokenFile(pageRoutes["/notes"]), "200"]);
+  rules.push(["/play.html", tokenFile(pageRoutes["/quiz"]), "200"], ["/.runtime/*", "/404.html", "404!"]);
   return `${rules.map(rule => rule.join(" ")).join("\n")}\n`;
 }
 
@@ -992,7 +992,7 @@ function applyProxyChoiceValues(source) {
 // server, and rewrites the clean route literals in the application JS so the navbar and every
 // in-app navigation point at the same opaque paths. "/" (root) and "/play.html" (a compatibility
 // alias for the games page) are deliberately left clean and are not part of this map.
-const PAGE_ROUTES = ["/apps", "/games", "/tabs", "/settings", "/home"];
+const PAGE_ROUTES = ["/tools", "/quiz", "/math", "/memo", "/notes"];
 
 function createPageRoutes(registry) {
   const map = {};
@@ -1039,15 +1039,15 @@ function applyWispPath(source, wispPath) {
 // that must become the absolute, opaque tabs route.
 function routeRewriteTable(routes) {
   return [
-    [`"/./games"`, `"${routes["/games"]}"`],
-    [`"/./apps"`, `"${routes["/apps"]}"`],
-    [`"/./settings"`, `"${routes["/settings"]}"`],
-    [`"/games"`, `"${routes["/games"]}"`],
-    [`"/apps"`, `"${routes["/apps"]}"`],
-    [`"/settings"`, `"${routes["/settings"]}"`],
-    [`"/tabs"`, `"${routes["/tabs"]}"`],
-    [`"/home"`, `"${routes["/home"]}"`],
-    [`"tabs"`, `"${routes["/tabs"]}"`],
+    [`"/./games"`, `"${routes["/quiz"]}"`],
+    [`"/./apps"`, `"${routes["/tools"]}"`],
+    [`"/./settings"`, `"${routes["/memo"]}"`],
+    [`"/quiz"`, `"${routes["/quiz"]}"`],
+    [`"/tools"`, `"${routes["/tools"]}"`],
+    [`"/memo"`, `"${routes["/memo"]}"`],
+    [`"/math"`, `"${routes["/math"]}"`],
+    [`"/notes"`, `"${routes["/notes"]}"`],
+    [`"tabs"`, `"${routes["/math"]}"`],
   ];
 }
 const ROUTE_REWRITE_COUNT = 16;
@@ -1744,7 +1744,7 @@ function formatKb(bytes) {
   return `${(bytes / 1024).toFixed(1)}kb`;
 }
 
-const SERVED_PAGES = { "/apps": "apps.html", "/games": "games.html", "/settings": "settings.html", "/tabs": "tabs.html", "/home": "home.html" };
+const SERVED_PAGES = { "/tools": "apps.html", "/quiz": "games.html", "/memo": "settings.html", "/math": "tabs.html", "/notes": "home.html" };
 async function verifyRuntimeMap(manifest) {
   const map = createRequire(import.meta.url)(path.join(RUNTIME_DIR, "vendor-map.cjs"));
   const failures = [];
@@ -2513,7 +2513,7 @@ async function build() {
   if (routeRewriteJs !== ROUTE_REWRITE_COUNT) throw new Error(`expected ${ROUTE_REWRITE_COUNT} page-route literals in application JS, rewrote ${routeRewriteJs}. Upstream changed.`);
   for (const ref of references) {
     if (!ref.file.includes(".js")) continue;
-    for (const stale of ['"/apps"', '"/games"', '"/tabs"', '"/./apps"', '"/./games"', '"/./settings"']) {
+    for (const stale of ['"/tools"', '"/quiz"', '"/math"', '"/./apps"', '"/./games"', '"/./settings"']) {
       if (ref.source.includes(stale)) throw new Error(`stale clean page-route literal ${stale} left in ${ref.file}`);
     }
   }
@@ -2556,7 +2556,7 @@ async function build() {
       */
       for (const [from, to] of scopeRewrites) html = replaceAll(html, from, to);
       html = applyRewrites(html, rewrites);
-      html = replaceAll(html, 'src="/home"', `src="${pageRoutes["/home"]}"`);
+      html = replaceAll(html, 'src="/notes"', `src="${pageRoutes["/notes"]}"`);
       if (PLATFORM === "cloudflare-pages" && name === "games.html") {
         const before = html;
         html = html.replace(/<option value="local">[\s\S]*?<\/option>\s*/, "");

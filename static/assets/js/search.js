@@ -89,9 +89,9 @@ if (form && input && !isTabsPage()) {
     if (askOwningTabs(input.value)) return;
     try {
       if (isInTabMode) await navigate(input.value, "");
-      else await navigate(input.value, "/tabs");
+      else await navigate(input.value, "/math");
     } catch {
-      await navigate(input.value, "/tabs");
+      await navigate(input.value, "/math");
     }
   });
 }
@@ -183,14 +183,14 @@ async function navigate(value, path, proxyOverride) {
   sessionStorage.setItem("GoUrl", proxyUrl);
 
   if (path || !owningTabsWindow()) {
-    location.href = path || "/tabs";
+    location.href = path || "/math";
   } else {
     window.location.href = proxyUrl;
   }
 }
 
 function openUrl(value, proxyOverride) {
-  navigate(value, "/tabs", proxyOverride);
+  navigate(value, "/math", proxyOverride);
 }
 
 // Open link in about:blank
