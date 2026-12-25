@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content="シンプルで軽い電卓アプリ" />
+		<title>軽量電卓アプリ</title>
+		<link rel="shortcut icon" href="/favicon.svg" />
+		<link rel="stylesheet" href="/calculator.css" />
+		<script src="/calculator.js" defer></script>
+	</head>
+	<body>
+		<main class="app" aria-label="軽量電卓アプリ">
+			<header class="app-header">
+				<h1 id="app-title" title="軽量電卓アプリ">軽量電卓アプリ</h1>
+				<p>四則演算・小数・パーセントに対応</p>
+			</header>
+
+			<section class="calculator" aria-label="電卓">
+				<div class="display" aria-live="polite">
+					<div id="expression" class="expression">&nbsp;</div>
+					<output id="display" class="value">0</output>
+				</div>
+
+				<div class="keys">
+					<button type="button" class="key utility" data-action="clear">
+						AC
+					</button>
+					<button
+						type="button"
+						class="key utility"
+						data-action="sign"
+						aria-label="符号を切り替え"
+					>
+						±
+					</button>
+					<button type="button" class="key utility" data-action="percent">
+						%
+					</button>
+					<button
+						type="button"
+						class="key operator"
+						data-operator="÷"
+						aria-label="割る"
+					>
+						÷
+					</button>
+
+					<button type="button" class="key" data-digit="7">7</button>
+					<button type="button" class="key" data-digit="8">8</button>
+					<button type="button" class="key" data-digit="9">9</button>
+					<button
+						type="button"
+						class="key operator"
+						data-operator="×"
+						aria-label="掛ける"
+					>
+						×
+					</button>
+
+					<button type="button" class="key" data-digit="4">4</button>
+					<button type="button" class="key" data-digit="5">5</button>
+					<button type="button" class="key" data-digit="6">6</button>
+					<button
+						type="button"
+						class="key operator"
+						data-operator="−"
+						aria-label="引く"
+					>
+						−
+					</button>
+
+					<button type="button" class="key" data-digit="1">1</button>
+					<button type="button" class="key" data-digit="2">2</button>
+					<button type="button" class="key" data-digit="3">3</button>
+					<button
+						type="button"
+						class="key operator"
+						data-operator="+"
+						aria-label="足す"
+					>
+						+
+					</button>
+
+					<button type="button" class="key zero" data-digit="0">0</button>
+					<button
+						type="button"
+						class="key"
+						data-action="decimal"
+						aria-label="小数点"
+					>
+						.
+					</button>
+					<button
+						type="button"
+						class="key operator equals"
+						data-action="equals"
+						aria-label="等しい"
+					>
+						=
+					</button>
+				</div>
+			</section>
+
+			<footer>
+				<a href="/credits.html">ライセンス</a>
+			</footer>
+		</main>
+
+		<dialog id="unlock-dialog" aria-labelledby="unlock-title">
+			<form id="unlock-form" method="dialog">
+				<h2 id="unlock-title">合言葉</h2>
+				<label for="passphrase">合言葉を入力してください</label>
+				<input
+					id="passphrase"
+					name="passphrase"
+					type="password"
+					autocomplete="current-password"
+					required
+				/>
+				<p id="unlock-error" class="unlock-error" role="alert"></p>
+				<div class="dialog-actions">
+					<button type="button" id="unlock-cancel">キャンセル</button>
+					<button type="submit" id="unlock-submit">開く</button>
+				</div>
+			</form>
+		</dialog>
+	</body>
+</html>

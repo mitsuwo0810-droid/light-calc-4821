@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
+		/>
+		<title>軽量電卓アプリ</title>
+		<link rel="shortcut icon" href="/favicon.svg" />
+		<script src="/scram/scramjet.all.js"></script>
+		<script src="/baremux/index.js"></script>
+		<link rel="stylesheet" href="/index.css" />
+		<script src="/register-sw.js" defer></script>
+		<script src="/search.js" defer></script>
+		<script src="/index.js" defer></script>
+	</head>
+
+	<body>
+		<div class="flex-center logo-wrapper header-center">
+			<h1>軽量電卓アプリ</h1>
+		</div>
+		<div class="flex-center desc left-margin">
+			<p>URLまたは検索語を入力してください。</p>
+		</div>
+
+		<form id="sj-form" class="flex-center">
+			<input
+				id="sj-search-engine"
+				value="https://www.google.com/search?q=%s"
+				type="hidden"
+			/>
+			<input
+				id="sj-address"
+				type="text"
+				placeholder="URLまたは検索語"
+				autocomplete="off"
+				autocapitalize="none"
+				spellcheck="false"
+			/>
+		</form>
+		<div class="desc left-margin">
+			<p id="sj-error"></p>
+			<pre id="sj-error-code"></pre>
+		</div>
+		<footer>
+			<div>
+				<a href="/">電卓に戻る</a>
+				<a title="License information" href="/credits.html"
+					>Credits / License</a
+				>
+			</div>
+			<div>
+				<span>Based on Scramjet by Mercury Workshop (AGPL-3.0)</span>
+			</div>
+		</footer>
+	</body>
+</html>
