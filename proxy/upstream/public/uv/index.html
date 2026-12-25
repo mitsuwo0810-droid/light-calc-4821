@@ -21,7 +21,7 @@
       const wisp = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/live/";
       await connection.setTransport("/epoxy/index.mjs", [{ wisp }]);
     } else {
-      await connection.setTransport("/baremod/index.mjs", [location.origin + "/bare/"]);
+      await connection.setTransport("/uv/bare-transport.mjs", [location.origin + "/bare/"]);
     }
     await navigator.serviceWorker.register("/uv/sw.js", { scope: __uv$config.prefix });
     await navigator.serviceWorker.ready;
