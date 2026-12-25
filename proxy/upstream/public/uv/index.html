@@ -19,10 +19,13 @@
     const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
     if (new URLSearchParams(location.search).get("transport") === "epoxy") {
       const wisp = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/live/";
-      await connection.setTransport("/epoxy/index.mjs", [{ wisp }]);
+      msg.textContent = "接続中… (Wisp)";
+      await connection.setTransport("/uv/epoxy-transport.mjs?v=1", [{ wisp }]);
     } else {
+      msg.textContent = "接続中… (Bare)";
       await connection.setTransport("/uv/bare-transport.mjs?v=5", [location.origin + "/bare/"]);
     }
+    msg.textContent = "接続中… (Service Worker)";
     await navigator.serviceWorker.register("/uv/sw.js", { scope: __uv$config.prefix });
     await navigator.serviceWorker.ready;
     notify({ type: "sonsisearch:ready" });
