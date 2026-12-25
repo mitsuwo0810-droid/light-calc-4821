@@ -17,7 +17,12 @@
   const notify = (m) => { if (window.parent !== window) window.parent.postMessage(m, location.origin); };
   try {
     const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
-    await connection.setTransport("/baremod/index.mjs", [location.origin + "/bare/"]);
+    if (new URLSearchParams(location.search).get("transport") === "epoxy") {
+      const wisp = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/live/";
+      await connection.setTransport("/epoxy/index.mjs", [{ wisp }]);
+    } else {
+      await connection.setTransport("/baremod/index.mjs", [location.origin + "/bare/"]);
+    }
     await navigator.serviceWorker.register("/uv/sw.js", { scope: __uv$config.prefix });
     await navigator.serviceWorker.ready;
     notify({ type: "sonsisearch:ready" });

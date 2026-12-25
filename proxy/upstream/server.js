@@ -1109,6 +1109,9 @@ const server = http.createServer(async (req, res) => {
         if (existsSync(dist)) return sendFile(res, dist);
       }
     }
+    if (path === "/epoxy/index.mjs") {
+      return sendFile(res, join(__dirname, "node_modules/@mercuryworkshop/epoxy-transport/dist/index.mjs"));
+    }
     if (path === "/baremux/worker.js" || path === "/baremux/index.js" || path === "/baremux/index.mjs") {
       return sendFile(res, join(__dirname, "node_modules/@mercuryworkshop/bare-mux/dist", path.split("/").pop()));
     }

@@ -20,6 +20,17 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
   const [isBookmarked, setIsBookmarked] = useState(false);
   const incognito = useSyncExternalStore(subscribeIncognito, getIncognitoPreference, () => false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [proxyMode, setProxyMode] = useState<"uv" | "uv-epoxy" | "halcyon">(() => {
+    if (typeof window === "undefined") return "uv";
+    const saved = window.localStorage.getItem("dentaku:proxy");
+    return saved === "uv-epoxy" || saved === "halcyon" ? saved : "uv";
+  });
+  const chooseProxy = (mode: "uv" | "uv-epoxy" | "halcyon") => {
+    setProxyMode(mode);
+    window.localStorage.setItem("dentaku:proxy", mode);
+    setMenuOpen(false);
+    if (target) { setLoading(true); setError(""); }
+  };
   const [isFocused, setIsFocused] = useState(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [diagnosticsRunning, setDiagnosticsRunning] = useState(false);
@@ -347,12 +358,12 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
       </button>
       <button className={`browser-control bookmark-control${isBookmarked ? " saved" : ""}`} title={incognito ? "Bookmarks are disabled in a private session" : isBookmarked ? "Remove bookmark" : "Bookmark this page"} aria-label={isBookmarked ? "Remove bookmark" : "Bookmark this page"} disabled={incognito} onClick={toggleBookmark}>☆</button>
       <div className="browser-menu-wrap"><button className="browser-control" aria-label="Browser menu" title="Menu" onClick={() => setMenuOpen((value) => !value)}>···</button>
-        {menuOpen && <div className="browser-menu glass-panel">{[["Home", "/"], ["History", "/history"], ["Bookmarks", "/bookmarks"]].map(([label, href]) => <a href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<button onClick={() => { setMenuOpen(false); void runDiagnostics(); }}>Connection diagnostics</button>{target && <button onClick={() => { window.open(target, "_blank", "noopener,noreferrer"); setMenuOpen(false); }}>Open original ↗</button>}</div>}
+        {menuOpen && <div className="browser-menu glass-panel">{[["Home", "/"], ["History", "/history"], ["Bookmarks", "/bookmarks"]].map(([label, href]) => <a href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</a>)}{([["uv", "Ultraviolet (HTTPS)"], ["uv-epoxy", "Ultraviolet (Wisp)"], ["halcyon", "Halcyon / Scramjet"]] as const).map(([mode, label]) => <button key={mode} onClick={() => chooseProxy(mode)}>{proxyMode === mode ? "✓ " : ""}{label}</button>)}<button onClick={() => { setMenuOpen(false); void runDiagnostics(); }}>Connection diagnostics</button>{target && <button onClick={() => { window.open(target, "_blank", "noopener,noreferrer"); setMenuOpen(false); }}>Open original ↗</button>}</div>}
       </div>
     </div>
     {incognito && <div className="incognito-banner">プライベートセッション：このアプリの履歴には保存されません。Proxyや接続先には通信が見えます。</div>}
     <div className="browser-progress"><span className={loading ? "active" : ""} /></div>
-      {target ? <div className="web-viewport"><div className="browser-wait" hidden={!loading}><span className="loading-orbit"/><span>Connecting securely…</span><button className="wait-diagnostics" onClick={() => void runDiagnostics()}>Diagnose</button></div><iframe ref={frameRef} className="browser-frame" title="Web page" key={target} src={`/uv/?url=${encodeURIComponent(target)}`} onLoad={() => { setFrameLoaded(true); setFrameReady(true); }} allow="clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture" referrerPolicy="no-referrer" />{error && <ConnectionError error={error} target={target} retry={() => { setError(""); setLoading(true); startLoadTimeout(); send("sonsisearch:navigate", target); }} back={() => void navigateHistory("back")} diagnose={() => void runDiagnostics()} />}</div> : error ? <ConnectionError error={error} back={() => void navigateHistory("back")} diagnose={() => void runDiagnostics()} /> : <section className="browser-welcome"><div className="welcome-emblem">◉</div><span className="eyebrow">SONSIPROXY · READY</span><h1>Where to next?</h1><p>Enter a web address or search the open web.</p><button className="action-button" onClick={() => router.push("/")}>⌂ <span>Go to search</span></button><button className="action-button" onClick={() => void runDiagnostics()}>ⓘ <span>Connection diagnostics</span></button></section>}
+      {target ? <div className="web-viewport"><div className="browser-wait" hidden={!loading}><span className="loading-orbit"/><span>Connecting securely…</span><button className="wait-diagnostics" onClick={() => void runDiagnostics()}>Diagnose</button></div><iframe ref={frameRef} className="browser-frame" title="Web page" key={`${proxyMode}:${target}`} src={proxyMode === "halcyon" ? `/proxy/?url=${encodeURIComponent(target)}` : `/uv/?${proxyMode === "uv-epoxy" ? "transport=epoxy&" : ""}url=${encodeURIComponent(target)}`} onLoad={() => { setFrameLoaded(true); setFrameReady(true); }} allow="clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture" referrerPolicy="no-referrer" />{error && <ConnectionError error={error} target={target} retry={() => { setError(""); setLoading(true); startLoadTimeout(); send("sonsisearch:navigate", target); }} back={() => void navigateHistory("back")} diagnose={() => void runDiagnostics()} />}</div> : error ? <ConnectionError error={error} back={() => void navigateHistory("back")} diagnose={() => void runDiagnostics()} /> : <section className="browser-welcome"><div className="welcome-emblem">◉</div><span className="eyebrow">SONSIPROXY · READY</span><h1>Where to next?</h1><p>Enter a web address or search the open web.</p><button className="action-button" onClick={() => router.push("/")}>⌂ <span>Go to search</span></button><button className="action-button" onClick={() => void runDiagnostics()}>ⓘ <span>Connection diagnostics</span></button></section>}
     {diagnosticsOpen && <DiagnosticsPanel checks={diagnosticChecks} stages={diagnosticStages} running={diagnosticsRunning} copyMessage={copyMessage} report={getDiagnosticReport()} reverseProxy={Boolean(target)} rerun={() => void runDiagnostics()} copy={() => void copyDiagnosticReport()} close={() => setDiagnosticsOpen(false)} />}
   </main>;
 }
