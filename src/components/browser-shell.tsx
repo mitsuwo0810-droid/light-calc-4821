@@ -198,7 +198,7 @@ export function BrowserShell({ initialUrl, proxyOrigin }: { initialUrl: string; 
     const timeout = setTimeout(() => controller.abort(), 7000);
     try {
       const response = await fetch(`${proxy}/.well-known/sonsisearch-diagnostics`, {
-        method: "GET", cache: "no-store", credentials: "omit", signal: controller.signal,
+        method: "GET", cache: "no-store", credentials: "include", signal: controller.signal,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const details = await response.json() as { embedAllowed: boolean; authenticationRequired: boolean; authenticated?: boolean };
