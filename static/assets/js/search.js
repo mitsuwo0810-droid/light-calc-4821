@@ -90,8 +90,9 @@ if (form && input && !isTabsPage()) {
     try {
       if (isInTabMode) await navigate(input.value, "");
       else await navigate(input.value, "/math");
-    } catch {
-      await navigate(input.value, "/math");
+    } catch (error) {
+      document.title = "ERR: " + (error?.message || error);
+      alert("接続エラー: " + (error?.message || error));
     }
   });
 }
@@ -103,8 +104,9 @@ function isScramjet(proxyOverride) {
 
 async function encodeUrl(url, proxyOverride) {
   if (isScramjet(proxyOverride)) {
-    if (window.__ready) {
-      await window.__ready;
+    if (window.__ready && !window.__urls?.encodeUrl) {
+      // Never wait forever: if transport init hangs, fall back to UV below.
+      await Promise.race([window.__ready.catch(() => {}), new Promise(resolve => setTimeout(resolve, 3000))]);
     }
     if (window.__urls?.encodeUrl) {
       return window.__urls.encodeUrl(url);
@@ -136,6 +138,7 @@ async function checkBlocked(url) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ host }),
+      signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) return null;
     const verdict = await response.json();

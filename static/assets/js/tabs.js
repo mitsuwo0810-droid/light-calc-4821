@@ -12,7 +12,9 @@ function isScramjetEnabled() {
 
 async function encodeProxyUrl(url) {
   if (isScramjetEnabled()) {
-    if (window.__ready) await window.__ready;
+    if (window.__ready && !window.__urls?.encodeUrl) {
+      await Promise.race([window.__ready.catch(() => {}), new Promise(resolve => setTimeout(resolve, 3000))]);
+    }
     if (window.__urls?.encodeUrl) return window.__urls.encodeUrl(url);
   }
   return `/uv/${__uv$config.encodeUrl ? __uv$config.encodeUrl(url) : window.encode.xor(url)}`;

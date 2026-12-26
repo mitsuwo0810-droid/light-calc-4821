@@ -3,9 +3,11 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
-COPY ["package.json", "./"]
+COPY ["package.json", "pnpm-lock.yaml", "./"]
+COPY vendor ./vendor
+COPY patches ./patches
 
-RUN npm install
+RUN corepack enable && pnpm install --prod --frozen-lockfile
 
 COPY . .
 
