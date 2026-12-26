@@ -155,7 +155,9 @@ function blockPageUrl(url, verdict) {
 window.blockPages = { check: checkBlocked, pageUrl: blockPageUrl };
 
 async function navigate(value, path, proxyOverride) {
+  document.title = "DBG:sw";
   await waitForServiceWorker();
+  document.title = "DBG:settled";
   if (window.__settled) await window.__settled();
 
   let url = value.trim();
@@ -169,7 +171,9 @@ async function navigate(value, path, proxyOverride) {
     url = `https://${url}`;
   }
 
+  document.title = "DBG:verdict";
   const verdict = await checkBlocked(url);
+  document.title = "DBG:encode";
   if (verdict) {
     const blockedPage = blockPageUrl(url, verdict);
     if (path) {
@@ -183,6 +187,7 @@ async function navigate(value, path, proxyOverride) {
 
   const proxyChoice = proxyOverride ?? store.get("proxy");
   const proxyUrl = await encodeUrl(url, proxyChoice);
+  document.title = "DBG:go " + proxyUrl;
   sessionStorage.setItem("GoUrl", proxyUrl);
 
   if (path || !owningTabsWindow()) {
