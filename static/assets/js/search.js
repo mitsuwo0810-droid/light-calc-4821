@@ -172,7 +172,7 @@ async function navigate(value, path, proxyOverride) {
   const searchUrl = engine ? engine : defaultEngine;
 
   if (!isValidUrl(url)) {
-    url = searchUrl + url;
+    url = searchUrl + encodeURIComponent(url);
   } else if (!(url.startsWith("https://") || url.startsWith("http://"))) {
     url = `https://${url}`;
   }
@@ -192,6 +192,7 @@ async function navigate(value, path, proxyOverride) {
   }
 
   const proxyChoice = proxyOverride ?? store.get("proxy");
+  window.library?.recordHistory(url);
   const proxyUrl = await encodeUrl(url, proxyChoice);
   setStage("go " + proxyUrl);
   sessionStorage.setItem("GoUrl", proxyUrl);

@@ -50,6 +50,8 @@
                   <option value="GoGuardian Admin Restricted">GoGuardian Admin Block</option>
                   <option value="GoGuardian Teacher Block">GoGuardian Teacher Block</option>
                   <option value="Google">Google</option>
+                  <option value="DuckDuckGo">DuckDuckGo</option>
+                  <option value="Yahoo">Yahoo! JAPAN</option>
                   <option value="Classroom">Google Classroom</option>
                   <option value="Google Docs">Google Docs</option>
                   <option value="Drive">Google Drive</option>
@@ -414,6 +416,16 @@
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
+                <h3>ブックマーク・履歴</h3>
+                <p>保存したブックマークと閲覧履歴を削除します。</p>
+              </div>
+              <div class="settings-item-control">
+                <button type="button" id="clear-bookmarks-button">ブックマークを削除</button>
+                <button type="button" id="clear-history-button">履歴を削除</button>
+              </div>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
                 <h3>フレームワーク</h3>
                 <p>
                   Choose the <an>pro</an>xy you want to use.
@@ -539,6 +551,7 @@
         </div>
     </div>
   </div>
+  <script src="/assets/js/library.js"></script>
   <script src="/assets/js/settings.js"></script>
 <script src="/assets/js/analytics.js"></script>
 </body>

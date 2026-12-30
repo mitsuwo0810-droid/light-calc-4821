@@ -803,6 +803,8 @@ function changeEngine(dropdown) {
   const engineUrls = {
     Brave: "https://search.brave.com/search?q=",
     Google: "https://www.google.com/search?q=",
+    DuckDuckGo: "https://duckduckgo.com/?q=",
+    Yahoo: "https://search.yahoo.co.jp/search?p=",
     Bing: "https://www.bing.com/search?q=",
     Qwant: "https://www.qwant.com/?q=",
     Startpage: "https://www.startpage.com/search?q=",
@@ -1105,3 +1107,14 @@ function initStorageTools() {
 }
 
 document.addEventListener("DOMContentLoaded", initStorageTools);
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("clear-bookmarks-button")?.addEventListener("click", () => {
+    window.library?.clearBookmarks();
+    alert("ブックマークを削除しました。");
+  });
+  document.getElementById("clear-history-button")?.addEventListener("click", () => {
+    window.library?.clearHistory();
+    alert("履歴を削除しました。");
+  });
+});

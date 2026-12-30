@@ -363,6 +363,7 @@ window.addEventListener("load", () => {
       if (frame.classList.contains("active")) addressBar.setAddress(url);
       return;
     }
+    window.library?.recordHistory(url);
     const proxyUrl = await encodeProxyUrl(url);
     delete frame.dataset.blockedUrl;
     frame.src = proxyUrl;
@@ -382,7 +383,7 @@ window.addEventListener("load", () => {
   function toTargetUrl(raw) {
     const formValue = addressBar.stripZeroWidth(String(raw)).trim();
     const engine = store.get("engine") || "https://search.brave.com/search?q=";
-    return isUrl(formValue) ? prependHttps(formValue) : `${engine}${formValue}`;
+    return isUrl(formValue) ? prependHttps(formValue) : `${engine}${encodeURIComponent(formValue)}`;
   }
 
   window.addEventListener("message", event => {
@@ -623,3 +624,21 @@ if (navigator.userAgent.includes("Chrome")) {
     navigator.keyboard.lock(["Escape"]);
   });
 }
+
+// Bookmark star: toggles the active tab's current URL.
+document.addEventListener("DOMContentLoaded", () => {
+  const button = document.getElementById("bookmark-button");
+  if (!button) return;
+  const currentUrl = () => document.querySelector("#frame-container iframe.active")?.dataset.tabUrl || "";
+  const refresh = () => {
+    const url = currentUrl();
+    button.textContent = url && window.library?.isBookmarked(url) ? "★" : "☆";
+  };
+  button.addEventListener("click", () => {
+    const url = currentUrl();
+    if (url) window.library?.toggleBookmark(url);
+    refresh();
+  });
+  new MutationObserver(refresh).observe(document.getElementById("frame-container"), { subtree: true, attributes: true, attributeFilter: ["class", "data-tab-url"] });
+  refresh();
+});

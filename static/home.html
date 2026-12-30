@@ -38,9 +38,18 @@
       <div class="section-heading"><div><span class="eyebrow">YOUR SHORTCUTS</span><h2>Quick sites</h2></div></div>
       <div class="site-grid"><button class="site-card" type="button" onclick="openUrl('https://www.youtube.com')"><span class="site-glyph">Y</span><span class="site-copy"><strong>YouTube</strong><small>youtube.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://discord.com/app')"><span class="site-glyph">D</span><span class="site-copy"><strong>Discord</strong><small>discord.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://www.reddit.com')"><span class="site-glyph">R</span><span class="site-copy"><strong>Reddit</strong><small>reddit.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://www.tiktok.com')"><span class="site-glyph">T</span><span class="site-copy"><strong>TikTok</strong><small>tiktok.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://open.spotify.com')"><span class="site-glyph">S</span><span class="site-copy"><strong>Spotify</strong><small>open.spotify.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://github.com')"><span class="site-glyph">G</span><span class="site-copy"><strong>GitHub</strong><small>github.com</small></span><span class="site-arrow">↗</span></button></div>
     </section>
+    <section class="quick-sites-section" aria-label="Bookmarks">
+      <div class="section-heading"><div><span class="eyebrow">SAVED</span><h2>Bookmarks</h2></div></div>
+      <div id="bookmarks-list" class="library-list"></div>
+    </section>
+    <section class="quick-sites-section" aria-label="History">
+      <div class="section-heading"><div><span class="eyebrow">RECENT</span><h2>History</h2></div><button id="clear-history" class="library-clear" type="button">Clear</button></div>
+      <div id="history-list" class="library-list"></div>
+    </section>
   </div>
   <script src="/assets/js/vendor.js"></script>
   <script src="assets/js/search.js?v=4"></script>
+  <script src="/assets/js/library.js"></script>
   <script src="/assets/js/home.js"></script>
   <script src="./assets/ultraviolet/uv.bundle.js"></script>
   <script src="./assets/ultraviolet/uv.config.js"></script>
