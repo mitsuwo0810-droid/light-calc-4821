@@ -173,7 +173,7 @@ async function navigate(value, path, proxyOverride) {
 
   let url = value.trim();
   const engine = store.get("engine");
-  const defaultEngine = location.hostname.endsWith(".workers.dev") ? "https://www.google.com/search?q=" : "https://search.brave.com/search?q=";
+  const defaultEngine = "https://search.yahoo.co.jp/search?p=";
   const searchUrl = engine ? engine : defaultEngine;
 
   if (!isValidUrl(url)) {
@@ -189,23 +189,22 @@ async function navigate(value, path, proxyOverride) {
     const blockedPage = blockPageUrl(url, verdict);
     if (path) {
       sessionStorage.setItem("GoUrl", blockedPage);
-      location.href = path;
+      location.replace(path);
     } else {
-      location.href = blockedPage;
+      location.replace(blockedPage);
     }
     return;
   }
 
   const proxyChoice = proxyOverride ?? store.get("proxy");
-  window.library?.recordHistory(url);
   const proxyUrl = await encodeUrl(url, proxyChoice);
   setStage("go " + proxyUrl);
   sessionStorage.setItem("GoUrl", proxyUrl);
 
   if (path || !owningTabsWindow()) {
-    location.href = path || "/math";
+    location.replace(path || "/math");
   } else {
-    window.location.href = proxyUrl;
+    window.location.replace(proxyUrl);
   }
 }
 

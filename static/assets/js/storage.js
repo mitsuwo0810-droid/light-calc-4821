@@ -107,6 +107,18 @@
 
   fields = decode(read());
 
+  // Browsing history is not kept. Delete any history saved by an earlier
+  // build (the cfg.history sidecar and a history field in the blob) on
+  // every page load, before anything can read it back.
+  try {
+    localStorage.removeItem(sideKey("history"));
+  } catch {}
+  if (Object.hasOwn(fields, "history")) {
+    const data = { ...fields };
+    delete data.history;
+    write(data);
+  }
+
   // Only another tab reaches here; the event never fires in the tab that caused it. A null key
   // means clear(). Other keys, including the sidecars, must not reset app state.
   window.addEventListener("storage", event => {

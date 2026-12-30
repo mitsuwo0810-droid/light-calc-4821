@@ -400,7 +400,9 @@
               </div>
               <div class="settings-item-control">
                 <select title="engine" id="engine" onchange="changeEngine(this)">
-                  <option value="Brave">Brave（既定）</option>
+                  <option value="Yahoo" selected>Yahoo! JAPAN（既定）</option>
+                  <option value="Brave">Brave</option>
+                  <option value="DuckDuckGo">DuckDuckGo</option>
                   <option value="Custom">カスタム</option>
                   <option value="Google">Google</option>
                   <option value="Bing">Bing</option>
@@ -416,12 +418,11 @@
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>ブックマーク・履歴</h3>
-                <p>保存したブックマークと閲覧履歴を削除します。</p>
+                <h3>ブックマーク</h3>
+                <p>保存したブックマークを削除します。閲覧履歴は保存されません。</p>
               </div>
               <div class="settings-item-control">
                 <button type="button" id="clear-bookmarks-button">ブックマークを削除</button>
-                <button type="button" id="clear-history-button">履歴を削除</button>
               </div>
             </div>
             <div class="settings-item">
@@ -551,7 +552,7 @@
         </div>
     </div>
   </div>
-  <script src="/assets/js/library.js"></script>
+  <script src="/assets/js/library.js?v=2"></script>
   <script src="/assets/js/settings.js"></script>
 <script src="/assets/js/analytics.js"></script>
 </body>

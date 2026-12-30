@@ -580,7 +580,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const savedEngineName = store.get("enginename");
-  if (savedEngineName) document.getElementById("engine").value = savedEngineName;
+  // Unset means the default engine (Yahoo! JAPAN); an explicitly saved
+  // choice is shown as-is and never overwritten here.
+  document.getElementById("engine").value = savedEngineName || "Yahoo";
   if (savedEngineName === "Custom") engineForm.value = store.get("engine") || "";
   document.getElementById("engine-custom-row").style.display = document.getElementById("engine").value === "Custom" ? "" : "none";
 });
@@ -1112,9 +1114,5 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("clear-bookmarks-button")?.addEventListener("click", () => {
     window.library?.clearBookmarks();
     alert("ブックマークを削除しました。");
-  });
-  document.getElementById("clear-history-button")?.addEventListener("click", () => {
-    window.library?.clearHistory();
-    alert("履歴を削除しました。");
   });
 });

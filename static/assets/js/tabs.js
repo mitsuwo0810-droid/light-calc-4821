@@ -15,6 +15,17 @@ function prependHttps(url) {
   return url.startsWith("http://") || url.startsWith("https://") ? url : `https://${url}`;
 }
 
+// Navigate a tab iframe with location.replace so each visited site does not
+// add an entry to the browser's joint session history (setting iframe.src
+// would). Falls back to src if the frame window is not reachable yet.
+function navigateFrameWithoutHistory(frame, url) {
+  try {
+    frame.contentWindow.location.replace(new URL(url, window.location.origin).href);
+  } catch {
+    frame.src = url;
+  }
+}
+
 function isScramjetEnabled(proxyOverride) {
   return (proxyOverride ?? store.get("proxy")) === "sj";
 }
@@ -338,7 +349,7 @@ function toggleFullscreen() {
 }
 
 function goHome() {
-  window.location.href = addressBar.INTERNAL_PAGES.home.route;
+  window.location.replace(addressBar.INTERNAL_PAGES.home.route);
 }
 
 function goBack() {
@@ -382,15 +393,14 @@ window.addEventListener("load", () => {
     const verdict = await window.blockPages.check(url);
     if (verdict) {
       frame.dataset.blockedUrl = url;
-      frame.src = window.blockPages.pageUrl(url, verdict);
+      navigateFrameWithoutHistory(frame, window.blockPages.pageUrl(url, verdict));
       frame.dataset.tabUrl = url;
       if (frame.classList.contains("active")) addressBar.setAddress(url);
       return;
     }
-    window.library?.recordHistory(url);
     const proxyUrl = await encodeProxyUrl(url, proxyOverride);
     delete frame.dataset.blockedUrl;
-    frame.src = proxyUrl;
+    navigateFrameWithoutHistory(frame, proxyUrl);
     frame.dataset.tabUrl = url;
     if (frame.classList.contains("active")) addressBar.setAddress(url);
   }
@@ -406,7 +416,7 @@ window.addEventListener("load", () => {
 
   function toTargetUrl(raw) {
     const formValue = addressBar.stripZeroWidth(String(raw)).trim();
-    const engine = store.get("engine") || "https://search.brave.com/search?q=";
+    const engine = store.get("engine") || "https://search.yahoo.co.jp/search?p=";
     return isUrl(formValue) ? prependHttps(formValue) : `${engine}${encodeURIComponent(formValue)}`;
   }
 
@@ -416,7 +426,7 @@ window.addEventListener("load", () => {
     const frame = Array.from(document.querySelectorAll("#frame-container iframe")).find(f => f.contentWindow === event.source);
     if (!frame || !addressBar.stripZeroWidth(String(data.value ?? "")).trim()) return;
     const destination = toTargetUrl(data.value);
-    // Home search / Quick sites / bookmarks / history open a fresh tab by
+    // Home search / Quick sites / bookmarks open a fresh tab by
     // default; reusing the current iframe often left result links dead.
     if (data.newTab && window.__openUrlInNewTab) {
       window.__openUrlInNewTab(destination, data.proxy);
@@ -494,13 +504,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const frame = createNewTab(proxyUrl);
     if (realUrl) {
       frame.dataset.tabUrl = realUrl;
-      window.library?.recordHistory(realUrl);
       addressBar.setAddress(realUrl);
     }
   }
 
   // Open a real (unproxied) URL in a fresh tab. Used by the home page's
-  // search / Quick sites / bookmarks / history via postMessage.
+  // search / Quick sites / bookmarks via postMessage.
   window.__openUrlInNewTab = async (url, proxyOverride) => {
     if (window.__settled) await window.__settled();
     const verdict = await window.blockPages.check(url);
@@ -511,7 +520,6 @@ document.addEventListener("DOMContentLoaded", () => {
       addressBar.setAddress(url);
       return;
     }
-    window.library?.recordHistory(url);
     const frame = createNewTab(await encodeProxyUrl(url, proxyOverride));
     frame.dataset.tabUrl = url;
     addressBar.setAddress(url);
@@ -618,7 +626,6 @@ document.addEventListener("DOMContentLoaded", () => {
           const realUrl = blank ? null : realUrlFromHref(proxyUrl) || target;
           if (realUrl && /^https?:\/\//.test(realUrl)) {
             frame.dataset.tabUrl = realUrl;
-            window.library?.recordHistory(realUrl);
           }
           return frame.contentWindow;
         };
@@ -646,10 +653,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (window.__settled) {
       window.__settled().then(() => {
-        newIframe.src = src;
+        navigateFrameWithoutHistory(newIframe, src);
       });
     } else {
-      newIframe.src = src;
+      navigateFrameWithoutHistory(newIframe, src);
     }
     tabCounter += 1;
     return newIframe;

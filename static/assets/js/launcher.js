@@ -53,15 +53,15 @@ function handleAppClick(app) {
   // isInTabMode is declared in main.js
   if (app.local) {
     saveUrlToSession(selectedUrl);
-    window.location.href = isInTabMode ? selectedUrl : "math";
+    window.location.replace(isInTabMode ? selectedUrl : "math");
   } else if (app.local2) {
     saveUrlToSession(selectedUrl);
-    window.location.href = selectedUrl;
+    window.location.replace(selectedUrl);
   } else if (app.blank) {
     blank(selectedUrl, proxy);
   } else if (app.now) {
     blank(selectedUrl, proxy);
-    if (isInTabMode) window.location.href = selectedUrl;
+    if (isInTabMode) window.location.replace(selectedUrl);
   } else if (app.custom) {
     createCustomApp();
   } else {

@@ -1,8 +1,12 @@
-// Bookmarks & history (localStorage sidecars via store.getRaw/setRaw).
+// Bookmarks only (localStorage sidecar via store.getRaw/setRaw).
+// Browsing history is intentionally not kept: any history saved by an
+// earlier build is deleted as soon as this script loads.
 (() => {
-  const HISTORY_KEY = "history";
   const BOOKMARKS_KEY = "bookmarks";
-  const HISTORY_MAX = 200;
+
+  // Purge history saved by earlier builds (sidecar and any cfg field).
+  store.removeRaw("history");
+  if (store.get("history") != null) store.remove("history");
 
   function readList(key) {
     try {
@@ -26,19 +30,6 @@
   }
 
   window.library = {
-    recordHistory(url) {
-      if (!/^https?:\/\//.test(url || "")) return;
-      const list = readList(HISTORY_KEY).filter(item => item.url !== url);
-      list.unshift({ url, title: titleFor(url), at: Date.now() });
-      writeList(HISTORY_KEY, list.slice(0, HISTORY_MAX));
-    },
-    history: () => readList(HISTORY_KEY),
-    removeHistory(url) {
-      writeList(HISTORY_KEY, readList(HISTORY_KEY).filter(item => item.url !== url));
-    },
-    clearHistory() {
-      store.removeRaw(HISTORY_KEY);
-    },
     bookmarks: () => readList(BOOKMARKS_KEY),
     isBookmarked: url => readList(BOOKMARKS_KEY).some(item => item.url === url),
     toggleBookmark(url) {
@@ -96,14 +87,9 @@
 
   function renderHome() {
     renderList("bookmarks-list", window.library.bookmarks(), "No bookmarks yet. Use ☆ in the browser bar.", url => window.library.removeBookmark(url));
-    renderList("history-list", window.library.history().slice(0, 30), "No history yet.", url => window.library.removeHistory(url));
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     renderHome();
-    document.getElementById("clear-history")?.addEventListener("click", () => {
-      window.library.clearHistory();
-      renderHome();
-    });
   });
 })();
