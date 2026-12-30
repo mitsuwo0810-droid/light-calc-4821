@@ -244,7 +244,7 @@ async function startNodeServer() {
     app.use("/assets/scramjet/", express.static(scramjetPath, jsStaticOptions));
     // HTTPS (Bare) transport for networks where WebSocket is blocked.
     const { createBareServer } = require("@tomphttp/bare-server-node");
-    const bare = createBareServer("/bare/");
+    const bare = createBareServer("/bare/", { connectionLimit: 200 });
     app.use("/baremod/", express.static(path.join(root, "node_modules/@mercuryworkshop/bare-as-module3/dist")));
     app.use((req, res, next) => {
       // Bare client fetches with credentials:"omit", so auth rides in the path.
