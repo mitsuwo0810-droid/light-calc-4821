@@ -365,9 +365,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <a class="icon" href="/notes"><img alt="nav" id="nav-logo" src="${LogoUrl}"/></a>
       </div>
       <div class="nav-bar-right">
-        <a class="navbar-link" href="/quiz"><i class="fa-solid fa-gamepad navbar-icon"></i>${obfuscateNav("ゲーム")}</a>
-        <a class="navbar-link" href="/tools"><i class="fa-solid fa-phone navbar-icon"></i>${obfuscateNav("アプリ")}</a>
-        <a class="navbar-link" href="/memo"><i class="fa-solid fa-gear navbar-icon settings-icon"></i>${obfuscateNav("設定")}</a>
+        <a class="navbar-link" href="/quiz"><i class="fa-solid fa-gamepad navbar-icon"></i>${obfuscateNav("Games")}</a>
+        <a class="navbar-link" href="/tools"><i class="fa-solid fa-phone navbar-icon"></i>${obfuscateNav("Apps")}</a>
+        <a class="navbar-link" href="/memo"><i class="fa-solid fa-gear navbar-icon settings-icon"></i>${obfuscateNav("Settings")}</a>
         <a class="navbar-link" href="https://three2chan-t1z6.onrender.com/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comments navbar-icon"></i>BBS</a>
         <button class="navbar-link qr-open" type="button" aria-haspopup="dialog"><i class="fa-solid fa-qrcode navbar-icon"></i>QR</button>
       </div>`;

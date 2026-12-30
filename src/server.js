@@ -154,6 +154,52 @@ async function startNodeServer() {
     });
   };
   const GATE_PUBLIC = new Set(["/calculator.html","/calculator.css","/calculator.js","/diagnostics.html","/diagnostics.css","/diagnostics.js","/favicon.ico","/favicon.png","/healthz","/api/unlock","/api/status","/api/cookie-test"]);
+
+  // Admin page: Basic auth against ADMIN_USER / ADMIN_PASS env vars.
+  // Disabled (404) when either is unset. Independent of the calculator gate.
+  const safeEq = (a, b) => {
+    const ha = createHash("sha256").update(String(a)).digest();
+    const hb = createHash("sha256").update(String(b)).digest();
+    return timingSafeEqual(ha, hb);
+  };
+  app.get("/control", (req, res) => {
+    const adminUser = process.env.ADMIN_USER || "";
+    const adminPass = process.env.ADMIN_PASS || "";
+    if (!adminUser || !adminPass) return res.status(404).type("text").send("Not found");
+    const [scheme, encoded] = (req.headers.authorization || "").split(" ");
+    let ok = false;
+    if (scheme === "Basic" && encoded) {
+      const decoded = Buffer.from(encoded, "base64").toString("utf8");
+      const i = decoded.indexOf(":");
+      if (i > 0) ok = safeEq(decoded.slice(0, i), adminUser) && safeEq(decoded.slice(i + 1), adminPass);
+    }
+    if (!ok) {
+      res.setHeader("WWW-Authenticate", 'Basic realm="control", charset="UTF-8"');
+      return res.status(401).type("text").send("Authentication required");
+    }
+    const mem = process.memoryUsage();
+    const mb = n => (n / 1048576).toFixed(1) + " MB";
+    const up = Math.floor(process.uptime());
+    const envRows = ["ACCESS_PASSPHRASE", "SESSION_SECRET", "ADMIN_USER", "ADMIN_PASS", "PORT", "NODE_ENV"]
+      .map(k => `<tr><td>${k}</td><td>${process.env[k] ? "設定済み" : "未設定"}</td></tr>`).join("");
+    res.setHeader("Cache-Control", "no-store");
+    res.type("html").send(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>でんたく</title><style>
+      body{margin:0;min-height:100vh;background:#080b13;color:#e5e9f5;font-family:system-ui,sans-serif;background-image:radial-gradient(60% 50% at 20% 0%,rgba(37,99,235,.35),transparent),radial-gradient(50% 40% at 90% 10%,rgba(6,182,212,.25),transparent)}
+      main{max-width:720px;margin:0 auto;padding:48px 20px}h1{font-size:28px}h1 span{background:linear-gradient(90deg,#60a5fa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px;margin:16px 0;backdrop-filter:blur(8px)}
+      table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:first-child{color:#94a3b8}
+      a{color:#7dd3fc;text-decoration:none;margin-right:14px}a:hover{text-decoration:underline}</style></head><body><main>
+      <h1>Sonsi<span>Search</span> Control</h1>
+      <div class="card"><table>
+      <tr><td>稼働時間</td><td>${Math.floor(up / 3600)}時間 ${Math.floor(up % 3600 / 60)}分 ${up % 60}秒</td></tr>
+      <tr><td>Node</td><td>${process.version}</td></tr>
+      <tr><td>メモリ (RSS / Heap)</td><td>${mb(mem.rss)} / ${mb(mem.heapUsed)}</td></tr>
+      <tr><td>電卓ゲート</td><td>${GATE_PASS ? "有効" : "無効（合言葉未設定）"}</td></tr>
+      </table></div>
+      <div class="card"><table>${envRows}</table></div>
+      <div class="card"><a href="/">トップ</a><a href="/notes">Home</a><a href="/math">Browser</a><a href="/memo">Settings</a><a href="/diagnostics.html">接続診断</a><a href="/healthz">healthz</a></div>
+      </main></body></html>`);
+  });
   app.get("/healthz", (_req, res) => res.type("text").send("ok"));
   app.post("/api/unlock", express.json(), (req, res) => {
     const given = typeof req.body?.passphrase === "string" ? req.body.passphrase : "";

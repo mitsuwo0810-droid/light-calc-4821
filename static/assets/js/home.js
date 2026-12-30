@@ -54,7 +54,7 @@ if (!inFrame && !navigator.userAgent.includes("Firefox") && store.get("ab") === 
   }
 }
 
-const SplashT = ["見つけて、そのまま読む。"];
+const SplashT = ["Find it. Read it."];
 
 let SplashI = Math.floor(Math.random() * SplashT.length);
 const SplashE = document.getElementById("splash");
@@ -105,7 +105,7 @@ function openHomeAboutBlank() {
 
   const popup = open("about:blank", "_blank");
   if (!popup || popup.closed) {
-    alert("ウィンドウがブロックされました。このサイトのポップアップを許可してください。");
+    alert("Window blocked. Please allow pop-ups for this site.");
     return;
   }
 
