@@ -25,13 +25,19 @@
     <h1 class="title">Search the<br /><span class="wordmark-accent">open web.</span></h1>
     <p id="splash"></p>
     <div class="search-container">
-      <form id="search-form" method="POST">
-        <input id="input" class="truncate" placeholder="Search or enter a URL" type="text" />
+      <form id="search-form" method="POST" role="search">
+        <span class="search-symbol" aria-hidden="true">⌕</span>
+        <input id="input" class="truncate" placeholder="Search or enter a URL" type="text" aria-label="Search or enter a URL" />
+        <button class="search-submit" type="submit" aria-label="Search">→</button>
       </form>
-      <p class="hint">Enter a search term or a URL to get started</p>
+      <p class="hint">Enter a search or a web address to get started</p>
       <p id="nav-status" aria-live="polite"></p>
       <button id="about-blank-button" type="button">Open in about:blank</button>
     </div>
+    <section class="quick-sites-section" aria-label="Quick links">
+      <div class="section-heading"><div><span class="eyebrow">YOUR SHORTCUTS</span><h2>Quick sites</h2></div></div>
+      <div class="site-grid"><button class="site-card" type="button" onclick="openUrl('https://www.youtube.com')"><span class="site-glyph">Y</span><span class="site-copy"><strong>YouTube</strong><small>youtube.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://discord.com/app')"><span class="site-glyph">D</span><span class="site-copy"><strong>Discord</strong><small>discord.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://www.reddit.com')"><span class="site-glyph">R</span><span class="site-copy"><strong>Reddit</strong><small>reddit.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://www.tiktok.com')"><span class="site-glyph">T</span><span class="site-copy"><strong>TikTok</strong><small>tiktok.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://open.spotify.com')"><span class="site-glyph">S</span><span class="site-copy"><strong>Spotify</strong><small>open.spotify.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://github.com')"><span class="site-glyph">G</span><span class="site-copy"><strong>GitHub</strong><small>github.com</small></span><span class="site-arrow">↗</span></button></div>
+    </section>
   </div>
   <script src="/assets/js/vendor.js"></script>
   <script src="assets/js/search.js?v=4"></script>
