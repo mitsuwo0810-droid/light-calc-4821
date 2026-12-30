@@ -105,7 +105,7 @@ function openHomeAboutBlank() {
 
   const popup = open("about:blank", "_blank");
   if (!popup || popup.closed) {
-    alert("Window blocked. Please allow popups for this site.");
+    alert("ウィンドウがブロックされました。このサイトのポップアップを許可してください。");
     return;
   }
 

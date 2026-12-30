@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (/^wss?:\/\//i.test(val)) {
         store.set("wisp-url", val);
       } else {
-        alert("Enter a valid Wisp URL starting with ws:// or wss://");
+        alert("ws:// または wss:// で始まる正しいWisp URLを入力してください");
         return;
       }
       window.location.reload();
@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
       button.type = "button";
       button.className = "bg-option";
       button.dataset.key = option.key;
-      button.setAttribute("aria-label", "Use " + option.label + " background");
+      button.setAttribute("aria-label", option.label + "の背景を使う");
 
       const preview = document.createElement("img");
       preview.className = "bg-option-preview";
@@ -586,61 +586,61 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 const cloakOptions = {
-  Google: { name: "Google", icon: "/assets/media/favicon/google.png" },
-  "Savvas Realize": { name: "Savvas Realize", icon: "/assets/media/favicon/savvas-realize.png" },
-  SmartPass: { name: "SmartPass", icon: "/assets/media/favicon/smartpass.png" },
-  "World Book Online - Super Home": { name: "Super Home Page", icon: "/assets/media/favicon/wbo.ico" },
-  "World Book Online - Student": { name: "WBO Student | Home Page", icon: "/assets/media/favicon/wbo.ico" },
-  "World Book Online - Timelines": { name: "Timelines - Home Page", icon: "/assets/media/favicon/wbo.ico" },
-  Naviance: { name: "Naviance Student", icon: "/assets/media/favicon/naviance.png" },
-  "PBS Learning Media": { name: "PBS LearningMedia | Teaching Resources For Students And Teachers", icon: "/assets/media/favicon/pbslearningmedia.ico" },
-  "PBS Learning Media Student Home": { name: "Student Homepage | PBS LearningMedia", icon: "/assets/media/favicon/pbslearningmedia.ico" },
-  Drive: { name: "My Drive - Google Drive", icon: "/assets/media/favicon/drive.png" },
-  Classroom: { name: "Нome", icon: "/assets/media/favicon/classroom.png" },
-  Schoology: { name: "Home | Schoology", icon: "/assets/media/favicon/schoology.png" },
-  Gmail: { name: "Gmail", icon: "/assets/media/favicon/gmail.png" },
-  Clever: { name: "Clever | Portal", icon: "/assets/media/favicon/clever.png" },
-  Khan: { name: "Dashboard | Khan Academy", icon: "/assets/media/favicon/khan.png" },
-  Dictionary: { name: "Dictionary.com | Meanings & Definitions of English Words", icon: "/assets/media/favicon/dictionary.png" },
+  Google: { name: "Google", icon: "/assets/media/favicon/thesaurus.png" },
+  "Savvas Realize": { name: "Savvas Realize", icon: "/assets/media/favicon/thesaurus.png" },
+  SmartPass: { name: "SmartPass", icon: "/assets/media/favicon/thesaurus.png" },
+  "World Book Online - Super Home": { name: "Super Home Page", icon: "/assets/media/favicon/thesaurus.png" },
+  "World Book Online - Student": { name: "WBO Student | Home Page", icon: "/assets/media/favicon/thesaurus.png" },
+  "World Book Online - Timelines": { name: "Timelines - Home Page", icon: "/assets/media/favicon/thesaurus.png" },
+  Naviance: { name: "Naviance Student", icon: "/assets/media/favicon/thesaurus.png" },
+  "PBS Learning Media": { name: "PBS LearningMedia | Teaching Resources For Students And Teachers", icon: "/assets/media/favicon/thesaurus.png" },
+  "PBS Learning Media Student Home": { name: "Student Homepage | PBS LearningMedia", icon: "/assets/media/favicon/thesaurus.png" },
+  Drive: { name: "My Drive - Google Drive", icon: "/assets/media/favicon/thesaurus.png" },
+  Classroom: { name: "Нome", icon: "/assets/media/favicon/thesaurus.png" },
+  Schoology: { name: "Home | Schoology", icon: "/assets/media/favicon/thesaurus.png" },
+  Gmail: { name: "Gmail", icon: "/assets/media/favicon/thesaurus.png" },
+  Clever: { name: "Clever | Portal", icon: "/assets/media/favicon/thesaurus.png" },
+  Khan: { name: "Dashboard | Khan Academy", icon: "/assets/media/favicon/thesaurus.png" },
+  Dictionary: { name: "Dictionary.com | Meanings & Definitions of English Words", icon: "/assets/media/favicon/thesaurus.png" },
   Thesaurus: { name: "Synonyms and Antonyms of Words | Thesaurus.com", icon: "/assets/media/favicon/thesaurus.png" },
-  Campus: { name: "Infinite Campus", icon: "/assets/media/favicon/campus.png" },
-  IXL: { name: "IXL | Dashboard", icon: "/assets/media/favicon/ixl.png" },
-  Canvas: { name: "Dashboard", icon: "/assets/media/favicon/canvas.png" },
-  CodeHS: { name: "Sandbox | CodeHS", icon: "/assets/media/favicon/codehs.png" },
-  LinkIt: { name: "Test Taker", icon: "/assets/media/favicon/linkit.ico" },
-  Edpuzzle: { name: "Edpuzzle", icon: "/assets/media/favicon/edpuzzle.png" },
-  "i-Ready Math": { name: "Math To Do, i-Ready", icon: "/assets/media/favicon/i-ready.ico" },
-  "i-Ready Reading": { name: "Reading To Do, i-Ready", icon: "/assets/media/favicon/i-ready.ico" },
-  "ClassLink Login": { name: "Login", icon: "/assets/media/favicon/classlink-login.png" },
-  "Google Meet": { name: "Google Meet", icon: "/assets/media/favicon/google-meet.png" },
-  "Google Docs": { name: "Google Docs", icon: "/assets/media/favicon/google-docs.ico" },
-  "Google Slides": { name: "Google Slides", icon: "/assets/media/favicon/google-slides.ico" },
-  Wikipedia: { name: "Wikipedia", icon: "/assets/media/favicon/wikipedia.png" },
-  Britannica: { name: "Encyclopedia Britannica | Britannica", icon: "/assets/media/favicon/britannica.png" },
-  Ducksters: { name: "Ducksters", icon: "/assets/media/favicon/ducksters.png" },
-  Minga: { name: "Minga – Creating Amazing Schools", icon: "/assets/media/favicon/minga.png" },
-  "i-Ready Learning Games": { name: "Learning Games, i-Ready", icon: "/assets/media/favicon/i-ready.ico" },
-  "NoRedInk Home": { name: "Student Home | NoRedInk", icon: "/assets/media/favicon/noredink.png" },
-  Desmos: { name: "Desmos | Graphing Calculator", icon: "/assets/media/favicon/desmos.ico" },
-  "Newsela Binder": { name: "Newsela | Binder", icon: "/assets/media/favicon/newsela.png" },
-  "Newsela Assignments": { name: "Newsela | Assignments", icon: "/assets/media/favicon/newsela.png" },
-  "Newsela Home": { name: "Newsela | Instructional Content Platform", icon: "/assets/media/favicon/newsela.png" },
-  "PowerSchool Sign In": { name: "Student and Parent Sign In", icon: "/assets/media/favicon/powerschool.png" },
-  "PowerSchool Grades and Attendance": { name: "Grades and Attendance", icon: "/assets/media/favicon/powerschool.png" },
-  "PowerSchool Teacher Comments": { name: "Teacher Comments", icon: "/assets/media/favicon/powerschool.png" },
-  "PowerSchool Standards Grades": { name: "Standards Grades", icon: "/assets/media/favicon/powerschool.png" },
-  "PowerSchool Attendance": { name: "Attendance", icon: "/assets/media/favicon/powerschool.png" },
-  Nearpod: { name: "Nearpod", icon: "/assets/media/favicon/nearpod.png" },
-  StudentVUE: { name: "StudentVUE", icon: "/assets/media/favicon/studentvue.ico" },
-  "Quizlet Home": { name: "Flashcards, learning tools and textbook solutions | Quizlet", icon: "/assets/media/favicon/quizlet.webp" },
-  "Google Forms Locked Mode": { name: "Start your quiz", icon: "/assets/media/favicon/googleforms.png" },
-  DeltaMath: { name: "DeltaMath", icon: "/assets/media/favicon/deltamath.png" },
-  Kami: { name: "Kami", icon: "/assets/media/favicon/kami.png" },
-  "GoGuardian Admin Restricted": { name: "Restricted", icon: "/assets/media/favicon/goguardian-lock.png" },
-  "GoGuardian Teacher Block": { name: "Uh oh!", icon: "/assets/media/favicon/goguardian.png" },
-  "World History Encyclopedia": { name: "World History Encyclopedia", icon: "/assets/media/favicon/worldhistoryencyclopedia.png" },
-  "Big Ideas Math Assignment Player": { name: "Assignment Player", icon: "/assets/media/favicon/bim.ico" },
-  "Big Ideas Math": { name: "Big Ideas Math", icon: "/assets/media/favicon/bim.ico" },
+  Campus: { name: "Infinite Campus", icon: "/assets/media/favicon/thesaurus.png" },
+  IXL: { name: "IXL | Dashboard", icon: "/assets/media/favicon/thesaurus.png" },
+  Canvas: { name: "Dashboard", icon: "/assets/media/favicon/thesaurus.png" },
+  CodeHS: { name: "Sandbox | CodeHS", icon: "/assets/media/favicon/thesaurus.png" },
+  LinkIt: { name: "Test Taker", icon: "/assets/media/favicon/thesaurus.png" },
+  Edpuzzle: { name: "Edpuzzle", icon: "/assets/media/favicon/thesaurus.png" },
+  "i-Ready Math": { name: "Math To Do, i-Ready", icon: "/assets/media/favicon/thesaurus.png" },
+  "i-Ready Reading": { name: "Reading To Do, i-Ready", icon: "/assets/media/favicon/thesaurus.png" },
+  "ClassLink Login": { name: "Login", icon: "/assets/media/favicon/thesaurus.png" },
+  "Google Meet": { name: "Google Meet", icon: "/assets/media/favicon/thesaurus.png" },
+  "Google Docs": { name: "Google Docs", icon: "/assets/media/favicon/thesaurus.png" },
+  "Google Slides": { name: "Google Slides", icon: "/assets/media/favicon/thesaurus.png" },
+  Wikipedia: { name: "Wikipedia", icon: "/assets/media/favicon/thesaurus.png" },
+  Britannica: { name: "Encyclopedia Britannica | Britannica", icon: "/assets/media/favicon/thesaurus.png" },
+  Ducksters: { name: "Ducksters", icon: "/assets/media/favicon/thesaurus.png" },
+  Minga: { name: "Minga – Creating Amazing Schools", icon: "/assets/media/favicon/thesaurus.png" },
+  "i-Ready Learning Games": { name: "Learning Games, i-Ready", icon: "/assets/media/favicon/thesaurus.png" },
+  "NoRedInk Home": { name: "Student Home | NoRedInk", icon: "/assets/media/favicon/thesaurus.png" },
+  Desmos: { name: "Desmos | Graphing Calculator", icon: "/assets/media/favicon/thesaurus.png" },
+  "Newsela Binder": { name: "Newsela | Binder", icon: "/assets/media/favicon/thesaurus.png" },
+  "Newsela Assignments": { name: "Newsela | Assignments", icon: "/assets/media/favicon/thesaurus.png" },
+  "Newsela Home": { name: "Newsela | Instructional Content Platform", icon: "/assets/media/favicon/thesaurus.png" },
+  "PowerSchool Sign In": { name: "Student and Parent Sign In", icon: "/assets/media/favicon/thesaurus.png" },
+  "PowerSchool Grades and Attendance": { name: "Grades and Attendance", icon: "/assets/media/favicon/thesaurus.png" },
+  "PowerSchool Teacher Comments": { name: "Teacher Comments", icon: "/assets/media/favicon/thesaurus.png" },
+  "PowerSchool Standards Grades": { name: "Standards Grades", icon: "/assets/media/favicon/thesaurus.png" },
+  "PowerSchool Attendance": { name: "Attendance", icon: "/assets/media/favicon/thesaurus.png" },
+  Nearpod: { name: "Nearpod", icon: "/assets/media/favicon/thesaurus.png" },
+  StudentVUE: { name: "StudentVUE", icon: "/assets/media/favicon/thesaurus.png" },
+  "Quizlet Home": { name: "Flashcards, learning tools and textbook solutions | Quizlet", icon: "/assets/media/favicon/thesaurus.png" },
+  "Google Forms Locked Mode": { name: "Start your quiz", icon: "/assets/media/favicon/thesaurus.png" },
+  DeltaMath: { name: "DeltaMath", icon: "/assets/media/favicon/thesaurus.png" },
+  Kami: { name: "Kami", icon: "/assets/media/favicon/thesaurus.png" },
+  "GoGuardian Admin Restricted": { name: "Restricted", icon: "/assets/media/favicon/thesaurus.png" },
+  "GoGuardian Teacher Block": { name: "Uh oh!", icon: "/assets/media/favicon/thesaurus.png" },
+  "World History Encyclopedia": { name: "World History Encyclopedia", icon: "/assets/media/favicon/thesaurus.png" },
+  "Big Ideas Math Assignment Player": { name: "Assignment Player", icon: "/assets/media/favicon/thesaurus.png" },
+  "Big Ideas Math": { name: "Big Ideas Math", icon: "/assets/media/favicon/thesaurus.png" },
 };
 
 function handleDropdownChange(selectElement) {
@@ -745,7 +745,7 @@ function openAboutBlank() {
   }
 
   if (inFrame) {
-    alert("Please open the settings page directly (not inside a frame) to use the AB popup.");
+    alert("about:blankポップアップを使うには、設定ページを直接開いてください（フレーム内では使えません）。");
     return;
   }
   if (navigator.userAgent.includes("Firefox")) {
@@ -755,7 +755,7 @@ function openAboutBlank() {
 
   const popup = open("about:blank", "_blank");
   if (!popup || popup.closed) {
-    alert("Window blocked. Please allow popups for this site.");
+    alert("ウィンドウがブロックされました。このサイトのポップアップを許可してください。");
     return;
   }
 
@@ -825,7 +825,7 @@ function saveCustomEngine() {
     store.set("engine", customEngine);
     store.set("enginename", "Custom");
   } else {
-    alert("Please enter a custom search engine value.");
+    alert("カスタム検索エンジンの値を入力してください。");
   }
 }
 
@@ -880,8 +880,8 @@ function importSaveData() {
             window.resolveProxyChoice();
           }
         }
-        alert("Your save data has been imported. Please test it out.");
-        alert("If you find any issues then report it in GitHub or the Interstellar Discord.");
+        alert("セーブデータを読み込みました。動作を確認してください。");
+        alert("問題があればGitHubかInterstellarのDiscordで報告してください。");
       } catch (error) {
         console.error("Error parsing JSON file:", error);
       }

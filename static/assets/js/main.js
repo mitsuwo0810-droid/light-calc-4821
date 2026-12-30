@@ -103,7 +103,7 @@
     const isLightTheme = ["light", "cream", "parchment", "latte"].includes(themeId);
     const navLogo = document.getElementById("nav-logo");
     if (navLogo) {
-      navLogo.src = isPastelTheme || !isLightTheme ? "/assets/media/favicon/main.png" : "/assets/media/favicon/main-inverted.png";
+      navLogo.src = isPastelTheme || !isLightTheme ? "/assets/media/favicon/main.png" : "/assets/media/favicon/main.png";
     }
   }
 
@@ -136,67 +136,27 @@ for (const cloakKey of ["name", "CustomName"]) {
 }
 
 // Background library. Stored preferences hold the key, not the path, so the build can randomise asset paths.
-window.BACKGROUND_LIBRARY = {
-  "v5-wallpaper": { label: "V5 Wallpaper", url: "/assets/media/background/v5-wallpaper.webp" },
-  "v5-inverted": { label: "V5 Inverted", url: "/assets/media/background/v5-inverted.webp" },
-  "minecraft-aesthetic": { label: "Aesthetic", url: "/assets/media/background/minecraft-aesthetic.webp" },
-  "minecraft-ancient-city": { label: "Ancient City", url: "/assets/media/background/minecraft-ancient-city.webp" },
-  "minecraft-bees": { label: "Bees", url: "/assets/media/background/minecraft-bees.webp" },
-  "minecraft-birch-with-rainbow": { label: "Birch with Rainbow", url: "/assets/media/background/minecraft-birch-with-rainbow.webp" },
-  "minecraft-blue-night": { label: "Blue Night", url: "/assets/media/background/minecraft-blue-night.webp" },
-  "minecraft-cathedral": { label: "Cathedral", url: "/assets/media/background/minecraft-cathedral.webp" },
-  "minecraft-cave-flowers": { label: "Cave Flowers", url: "/assets/media/background/minecraft-cave-flowers.webp" },
-  "minecraft-cave-v2": { label: "Cave V2", url: "/assets/media/background/minecraft-cave-v2.webp" },
-  "minecraft-cave": { label: "Cave", url: "/assets/media/background/minecraft-cave.webp" },
-  "minecraft-cherry-blossom-sunrise": { label: "Cherry Blossom Sunrise", url: "/assets/media/background/minecraft-cherry-blossom-sunrise.webp" },
-  "minecraft-cherry-with-sheep": { label: "Cherry with Sheep", url: "/assets/media/background/minecraft-cherry-with-sheep.webp" },
-  "minecraft-dappled-forest": { label: "Dappled Forest", url: "/assets/media/background/minecraft-dappled-forest.webp" },
-  "minecraft-desert-fog": { label: "Desert Fog", url: "/assets/media/background/minecraft-desert-fog.webp" },
-  "minecraft-desert": { label: "Desert", url: "/assets/media/background/minecraft-desert.webp" },
-  "minecraft-dock": { label: "Dock", url: "/assets/media/background/minecraft-dock.webp" },
-  "minecraft-end": { label: "The End", url: "/assets/media/background/minecraft-end.webp" },
-  "minecraft-firefly-bush": { label: "Firefly Bush", url: "/assets/media/background/minecraft-firefly-bush.webp" },
-  "minecraft-frozen-ocean": { label: "Frozen Ocean", url: "/assets/media/background/minecraft-frozen-ocean.webp" },
-  "minecraft-gloomy": { label: "Gloomy", url: "/assets/media/background/minecraft-gloomy.webp" },
-  "minecraft-golden-hour": { label: "Golden Hour", url: "/assets/media/background/minecraft-golden-hour.webp" },
-  "minecraft-house": { label: "House", url: "/assets/media/background/minecraft-house.webp" },
-  "minecraft-ice-spikes-sunset": { label: "Ice Spikes Sunset", url: "/assets/media/background/minecraft-ice-spikes-sunset.webp" },
-  "minecraft-jungle": { label: "Jungle", url: "/assets/media/background/minecraft-jungle.webp" },
-  "minecraft-lukewarm-ocean": { label: "Lukewarm Ocean", url: "/assets/media/background/minecraft-lukewarm-ocean.webp" },
-  "minecraft-lush-cave-v2": { label: "Lush Cave V2", url: "/assets/media/background/minecraft-lush-cave-v2.webp" },
-  "minecraft-lush-cave-v3": { label: "Lush Cave V3", url: "/assets/media/background/minecraft-lush-cave-v3.webp" },
-  "minecraft-lush-cave": { label: "Lush Cave", url: "/assets/media/background/minecraft-lush-cave.webp" },
-  "minecraft-mangrove-swamp": { label: "Mangrove Swamp", url: "/assets/media/background/minecraft-mangrove-swamp.webp" },
-  "minecraft-nether-crimson-forest": { label: "Nether Crimson Forest", url: "/assets/media/background/minecraft-nether-crimson-forest.webp" },
-  "minecraft-nether-warped-forest": { label: "Nether Warped Forest", url: "/assets/media/background/minecraft-nether-warped-forest.webp" },
-  "minecraft-night-desert-village": { label: "Night Desert Village", url: "/assets/media/background/minecraft-night-desert-village.webp" },
-  "minecraft-night-mountain": { label: "Night Mountain", url: "/assets/media/background/minecraft-night-mountain.webp" },
-  "minecraft-night-scary": { label: "Night Scary", url: "/assets/media/background/minecraft-night-scary.webp" },
-  "minecraft-night": { label: "Night", url: "/assets/media/background/minecraft-night.webp" },
-  "minecraft-pale-garden": { label: "Pale Garden", url: "/assets/media/background/minecraft-pale-garden.webp" },
-  "minecraft-plains-lake": { label: "Plains Lake", url: "/assets/media/background/minecraft-plains-lake.webp" },
-  "minecraft-plains": { label: "Plains", url: "/assets/media/background/minecraft-plains.webp" },
-  "minecraft-rainy-plains": { label: "Rainy Plains", url: "/assets/media/background/minecraft-rainy-plains.webp" },
-  "minecraft-realistic": { label: "Realistic", url: "/assets/media/background/minecraft-realistic.webp" },
-  "minecraft-savannah-shores": { label: "Savannah Shores", url: "/assets/media/background/minecraft-savannah-shores.webp" },
-  "minecraft-savannah": { label: "Savannah", url: "/assets/media/background/minecraft-savannah.webp" },
-  "minecraft-ships": { label: "Ships", url: "/assets/media/background/minecraft-ships.webp" },
-  "minecraft-snowy-mountain-cloudy": { label: "Snowy Mountain Cloudy", url: "/assets/media/background/minecraft-snowy-mountain-cloudy.webp" },
-  "minecraft-snowy-mountains": { label: "Snowy Mountains", url: "/assets/media/background/minecraft-snowy-mountains.webp" },
-  "minecraft-spruce-forest": { label: "Spruce Forest", url: "/assets/media/background/minecraft-spruce-forest.webp" },
-  "minecraft-spruce-realistic": { label: "Realistic Spruce", url: "/assets/media/background/minecraft-spruce-realistic.webp" },
-  "minecraft-swamp-green-fog": { label: "Swamp Green Fog", url: "/assets/media/background/minecraft-swamp-green-fog.webp" },
-  "minecraft-swamp-sunrise": { label: "Swamp Sunrise", url: "/assets/media/background/minecraft-swamp-sunrise.webp" },
-  "minecraft-swamp-sunset": { label: "Swamp Sunset", url: "/assets/media/background/minecraft-swamp-sunset.webp" },
-  "minecraft-swamp": { label: "Swamp", url: "/assets/media/background/minecraft-swamp.webp" },
-  "minecraft-town-v2": { label: "Town V2", url: "/assets/media/background/minecraft-town-v2.webp" },
-  "minecraft-town": { label: "Town", url: "/assets/media/background/minecraft-town.webp" },
-  "minecraft-underwater-foggy": { label: "Underwater Foggy", url: "/assets/media/background/minecraft-underwater-foggy.webp" },
-  "minecraft-underwater-v2": { label: "Underwater V2", url: "/assets/media/background/minecraft-underwater-v2.webp" },
-  "minecraft-underwater": { label: "Underwater", url: "/assets/media/background/minecraft-underwater.webp" },
-  "minecraft-village": { label: "Village", url: "/assets/media/background/minecraft-village.webp" },
-  "minecraft-wheat-mountain": { label: "Wheat Mountain", url: "/assets/media/background/minecraft-wheat-mountain.webp" },
-};
+window.BACKGROUND_LIBRARY = (() => {
+  // Background image files were dropped for size; use generated gradient SVGs instead.
+  const presets = [
+    ["sonsi-blue", "Sonsiブルー", "#0b1026", "#2563eb"],
+    ["sonsi-cyan", "シアン", "#06202b", "#06b6d4"],
+    ["sunset", "夕焼け", "#2b0a1e", "#f97316"],
+    ["forest", "森", "#06180f", "#22c55e"],
+    ["violet", "バイオレット", "#170b2e", "#8b5cf6"],
+    ["rose", "ローズ", "#2e0b1c", "#f43f5e"],
+    ["ocean", "深海", "#020617", "#0ea5e9"],
+    ["amber", "アンバー", "#241203", "#f59e0b"],
+    ["mono", "モノクロ", "#09090b", "#52525b"],
+    ["mint", "ミント", "#04211a", "#2dd4bf"],
+  ];
+  const library = {};
+  for (const [key, label, from, to] of presets) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${from}'/><stop offset='1' stop-color='${to}'/></linearGradient></defs><rect width='800' height='450' fill='url(#g)'/></svg>`;
+    library[key] = { label, url: "data:image/svg+xml," + encodeURIComponent(svg) };
+  }
+  return library;
+})();
 
 window.backgroundUrlFor = key => (key && window.BACKGROUND_LIBRARY[key]?.url) || "";
 
@@ -399,16 +359,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const lightThemes = ["light", "cream", "parchment", "latte"];
     const isPastelTheme = String(themeId).startsWith("pastel");
     const isLightTheme = lightThemes.includes(themeId);
-    const LogoUrl = isPastelTheme ? "/assets/media/favicon/main.png" : isLightTheme ? "/assets/media/favicon/main-inverted.png" : "/assets/media/favicon/main.png";
+    const LogoUrl = isPastelTheme ? "/assets/media/favicon/main.png" : isLightTheme ? "/assets/media/favicon/main.png" : "/assets/media/favicon/main.png";
     const html = `
       <div id="icon-container">
         <a class="icon" href="/notes"><img alt="nav" id="nav-logo" src="${LogoUrl}"/></a>
       </div>
       <div class="nav-bar-right">
-        <a class="navbar-link" href="/quiz"><i class="fa-solid fa-gamepad navbar-icon"></i>${obfuscateNav("Games")}</a>
-        <a class="navbar-link" href="/tools"><i class="fa-solid fa-phone navbar-icon"></i>${obfuscateNav("Apps")}</a>
-        <a class="navbar-link" href="/memo"><i class="fa-solid fa-gear navbar-icon settings-icon"></i>${obfuscateNav("Settings")}</a>
-        <a class="navbar-link" href="https://site--re32chan--2vm8b8p8w46h.code.run/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comments navbar-icon"></i>BBS</a>
+        <a class="navbar-link" href="/quiz"><i class="fa-solid fa-gamepad navbar-icon"></i>${obfuscateNav("ゲーム")}</a>
+        <a class="navbar-link" href="/tools"><i class="fa-solid fa-phone navbar-icon"></i>${obfuscateNav("アプリ")}</a>
+        <a class="navbar-link" href="/memo"><i class="fa-solid fa-gear navbar-icon settings-icon"></i>${obfuscateNav("設定")}</a>
+        <a class="navbar-link" href="https://three2chan-t1z6.onrender.com/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comments navbar-icon"></i>BBS</a>
         <button class="navbar-link qr-open" type="button" aria-haspopup="dialog"><i class="fa-solid fa-qrcode navbar-icon"></i>QR</button>
       </div>`;
     nav.innerHTML = html;

@@ -7,7 +7,8 @@ function initSmokeParticles() {
   document.body.appendChild(canvas);
   const context = canvas.getContext("2d");
   const smokeTexture = new Image();
-  smokeTexture.src = "/assets/media/background/smoke-element.webp";
+  // Smoke texture file was dropped for size; generate a soft radial-gradient sprite.
+  smokeTexture.src = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><defs><radialGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='.8'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient></defs><circle cx='64' cy='64' r='64' fill='url(#g)'/></svg>");
   const particles = [];
   const sessionStateKey = "particles";
   const textureCanvas = document.createElement("canvas");

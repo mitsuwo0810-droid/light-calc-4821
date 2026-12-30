@@ -79,7 +79,7 @@ function promptUserForLink(links) {
   const selectedIndex = parseInt(choice, 10) - 1;
 
   if (Number.isNaN(selectedIndex) || selectedIndex < 0 || selectedIndex >= links.length) {
-    alert("Invalid selection. Please try again.");
+    alert("選択が無効です。もう一度お試しください。");
     return null;
   }
 
@@ -106,7 +106,7 @@ function promptRequired(message) {
     const value = prompt(message);
     if (value === null) return null;
     if (value.trim() !== "") return value.trim();
-    alert("This field is required. Please enter a value.");
+    alert("必須項目です。値を入力してください。");
   }
 }
 
@@ -190,7 +190,7 @@ function createPinButton(appIndex) {
     position: relative;
   `;
   button.onclick = () => togglePin(appIndex);
-  button.title = "Pin";
+  button.title = "ピン留め";
 
   return button;
 }
@@ -211,10 +211,20 @@ function renderAppCard(app, appIndex, isCustom = false) {
   image.height = 145;
   image.loading = "lazy";
 
+  // Icon files were dropped for size; fall back to a generated letter tile.
+  image.alt = app.name || "";
+  image.onerror = () => {
+    image.onerror = null;
+    const letter = (app.name || "?").trim().charAt(0).toUpperCase();
+    let hash = 0;
+    for (const ch of app.name || "") hash = (hash * 31 + ch.codePointAt(0)) % 360;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='145' height='145'><rect width='145' height='145' rx='24' fill='hsl(${hash},65%,32%)'/><text x='50%' y='54%' font-size='64' font-family='sans-serif' font-weight='bold' fill='#fff' text-anchor='middle' dominant-baseline='middle'>${letter}</text></svg>`;
+    image.src = "data:image/svg+xml," + encodeURIComponent(svg);
+  };
   if (app.image) {
     image.src = app.image;
   } else {
-    image.style.display = "none";
+    image.onerror();
   }
 
   const paragraph = document.createElement("p");
@@ -224,13 +234,13 @@ function renderAppCard(app, appIndex, isCustom = false) {
 
   if (app.error) {
     paragraph.style.color = "red";
-    app.say = app.say || "This app is currently not working.";
+    app.say = app.say || "このアプリは現在動作していません。";
   } else if (app.load) {
     paragraph.style.color = "yellow";
-    app.say = app.say || "This app may experience excessive loading times.";
+    app.say = app.say || "このアプリは読み込みに時間がかかる場合があります。";
   } else if (app.partial) {
     paragraph.style.color = "yellow";
-    app.say = app.say || "This app is currently experiencing some issues, it may not work for you.";
+    app.say = app.say || "このアプリは現在問題が発生しており、動作しない場合があります。";
   }
 
   link.appendChild(image);

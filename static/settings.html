@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="UTF-8" />
@@ -23,16 +23,16 @@
     <div class="settings-shell">
       <div class="settings-content">
         <section class="settings-card settings-group">
-          <h2 class="settings-group-title">Cloaking</h2>
+          <h2 class="settings-group-title">偽装</h2>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>&#84;&#97;&#98;&#32;&#67;&#108;&#111;&#97;&#107;&#101;&#114;</h3>
-                <p>Change the title and icon of the page.</p>
+                <h3>タブ偽装</h3>
+                <p>ページのタイトルとアイコンを変更します。</p>
               </div>
               <div class="settings-item-control">
                 <select id="cloak-dropdown">
-                  <option value="Thesaurus">Default</option>
-                  <option value="custom">Custom</option>
+                  <option value="Thesaurus">既定</option>
+                  <option value="custom">カスタム</option>
                   <option value="Big Ideas Math">Big Ideas Math</option>
                   <option value="Big Ideas Math Assignment Player">Big Ideas Math Assignment Player</option>
                   <option value="Britannica">Britannica</option>
@@ -89,23 +89,23 @@
                   <option value="World History Encyclopedia">World History Encyclopedia</option>
                 </select>
                 <div id="custom-cloak-row" style="display:none;">
-                  <input class="key-form" type="text" id="custom-cloak-name" placeholder="Custom tab name (optional)" />
-                  <input class="key-form" type="text" id="custom-cloak-icon" placeholder="Custom icon URL (optional)" />
+                  <input class="key-form" type="text" id="custom-cloak-name" placeholder="カスタムタブ名（任意）" />
+                  <input class="key-form" type="text" id="custom-cloak-icon" placeholder="カスタムアイコンURL（任意）" />
                 </div>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Panic Key</h3>
+                <h3>パニックキー</h3>
                 <p>
                   Open another site with ease. For multiple key strokes just add a comma. (A,B,C)
                 </p>
               </div>
               <div class="settings-item-control">
-                <input type="text" id="eventKeyInput" placeholder="Panic Keys (comma separated)" class="key-form" />
+                <input type="text" id="eventKeyInput" placeholder="パニックキー（カンマ区切り）" class="key-form" />
                 <select id="panic-link-dropdown">
-                  <option value="default">Default</option>
-                  <option value="custom">Custom</option>
+                  <option value="default">既定</option>
+                  <option value="custom">カスタム</option>
                   <option value="https://blooket.com">Blooket</option>
                   <option value="https://clever.com">Clever</option>
                   <option value="https://dictionary.com">Dictionary.com</option>
@@ -121,13 +121,13 @@
                   <option value="https://wikipedia.org">Wikipedia</option>
                 </select>
                 <div id="panic-link-custom-row" style="display:none;">
-                  <input class="key-form" placeholder="Panic Link" type="text" id="linkInput" value />
+                  <input class="key-form" placeholder="パニックリンク" type="text" id="linkInput" value />
                 </div>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>About:Blank</h3>
+                <h3>about:blank</h3>
                 <p>
                   Cloak the site in an about:blank page and toggle about:blank on
                   startup (enabled by default)
@@ -146,8 +146,8 @@
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Hide Page URLs in Browser</h3>
-                <p>Keep pages inside the site's shell so the address bar does not show each page's web address.</p>
+                <h3>ブラウザでページURLを隠す</h3>
+                <p>ページをサイト内に収め、アドレスバーに各ページのURLを表示しません。</p>
               </div>
               <div class="settings-item-control">
                 <label class="switch">
@@ -159,52 +159,52 @@
         </section>
 
         <section class="settings-card settings-group">
-          <h2 class="settings-group-title">Customization</h2>
+          <h2 class="settings-group-title">カスタマイズ</h2>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Themes</h3>
-                <p>Customize the look and feel of the site.</p>
+                <h3>テーマ</h3>
+                <p>サイトの見た目をカスタマイズします。</p>
               </div>
               <div class="settings-item-control">
                 <select id="theme-dropdown" class="dropdown">
                   <optgroup label="Dark">
-                    <option value="default">Default</option>
-                    <option value="black">Black</option>
-                    <option value="midnight">Midnight</option>
+                    <option value="default">既定</option>
+                    <option value="black">黒</option>
+                    <option value="midnight">ミッドナイト</option>
                     <option value="tokyo">Tokyo Night</option>
-                    <option value="sky">Sky</option>
-                    <option value="arctic">Arctic</option>
-                    <option value="forest">Forest</option>
-                    <option value="rose">Rose</option>
-                    <option value="retro">Retro</option>
-                    <option value="neon">Neon</option>
-                    <option value="ocean">Deep Ocean</option>
-                    <option value="synthwave">Synthwave</option>
+                    <option value="sky">空</option>
+                    <option value="arctic">北極</option>
+                    <option value="forest">森</option>
+                    <option value="rose">ローズ</option>
+                    <option value="retro">レトロ</option>
+                    <option value="neon">ネオン</option>
+                    <option value="ocean">深海</option>
+                    <option value="synthwave">シンセウェーブ</option>
                   </optgroup>
                   <optgroup label="Light">
-                    <option value="light">Light</option>
-                    <option value="cream">Cream</option>
-                    <option value="parchment">Parchment</option>
+                    <option value="light">ライト</option>
+                    <option value="cream">クリーム</option>
+                    <option value="parchment">羊皮紙</option>
                   </optgroup>
                   <optgroup label="Colors">
-                    <option value="red">Red</option>
-                    <option value="orange">Orange</option>
-                    <option value="yellow">Yellow</option>
-                    <option value="green">Green</option>
-                    <option value="turquoise">Turquoise</option>
-                    <option value="blue">Blue</option>
-                    <option value="purple">Purple</option>
-                    <option value="pink">Pink</option>
+                    <option value="red">赤</option>
+                    <option value="orange">オレンジ</option>
+                    <option value="yellow">黄</option>
+                    <option value="green">緑</option>
+                    <option value="turquoise">ターコイズ</option>
+                    <option value="blue">青</option>
+                    <option value="purple">紫</option>
+                    <option value="pink">ピンク</option>
                   </optgroup>
                   <optgroup label="Pastel">
-                    <option value="pastelRed">Red</option>
-                    <option value="pastelOrange">Orange</option>
-                    <option value="pastelYellow">Yellow</option>
-                    <option value="pastelGreen">Green</option>
-                    <option value="pastelTurquoise">Turquoise</option>
-                    <option value="pastelBlue">Blue</option>
-                    <option value="pastelPurple">Purple</option>
-                    <option value="pastelPink">Pink</option>
+                    <option value="pastelRed">赤</option>
+                    <option value="pastelOrange">オレンジ</option>
+                    <option value="pastelYellow">黄</option>
+                    <option value="pastelGreen">緑</option>
+                    <option value="pastelTurquoise">ターコイズ</option>
+                    <option value="pastelBlue">青</option>
+                    <option value="pastelPurple">紫</option>
+                    <option value="pastelPink">ピンク</option>
                   </optgroup>
                   <optgroup label="Catppuccin">
                     <option value="mocha">Mocha</option>
@@ -217,72 +217,72 @@
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Background</h3>
-                <p>Choose the page background.</p>
+                <h3>背景</h3>
+                <p>ページの背景を選びます。</p>
               </div>
               <div class="settings-item-control">
                 <select id="background-dropdown">
-                  <option value="default">Default</option>
-                  <option value="gradient">Gradient</option>
-                  <option value="none">Solid Color</option>
+                  <option value="default">既定</option>
+                  <option value="gradient">グラデーション</option>
+                  <option value="none">単色</option>
                 </select>
                 <div id="gradient-style-row" style="display:none;">
                   <select id="gradient-dropdown">
-                    <option value="linear">Linear Gradient</option>
-                    <option value="radial">Radial Gradient</option>
-                    <option value="multi">Multi-Color Gradient</option>
+                    <option value="linear">線形グラデーション</option>
+                    <option value="radial">放射グラデーション</option>
+                    <option value="multi">多色グラデーション</option>
                   </select>
                 </div>
               </div>
             </div>
             <div class="settings-item background-image-settings">
               <div class="settings-item-info">
-                <h3>Background Image</h3>
-                <p>Choose a theme, add your own image, or remove the current background.</p>
+                <h3>背景画像</h3>
+                <p>テーマを選ぶか、自分の画像を追加するか、現在の背景を削除します。</p>
               </div>
               <div class="settings-item-control">
                 <div id="background-image-actions">
-                  <button class="key-button" id="background-custom-toggle" type="button">Custom background</button>
-                  <button class="key-button" id="background-remove-button" type="button">Remove background</button>
+                  <button class="key-button" id="background-custom-toggle" type="button">カスタム背景</button>
+                  <button class="key-button" id="background-remove-button" type="button">背景を削除</button>
                 </div>
                 <div id="background-custom-row" style="display:none;">
-                  <input class="key-form" type="text" id="background-input" placeholder="Enter image URL" />
-                  <button class="key-button" id="save-button">Save</button>
+                  <input class="key-form" type="text" id="background-input" placeholder="画像URLを入力" />
+                  <button class="key-button" id="save-button">保存</button>
                 </div>
                 <div id="background-blur-control">
-                  <label for="background-blur"><span class="background-blur-label-text">Background blur</span> <output id="background-blur-value" for="background-blur">0%</output></label>
+                  <label for="background-blur"><span class="background-blur-label-text">背景のぼかし</span> <output id="background-blur-value" for="background-blur">0%</output></label>
                   <input id="background-blur" type="range" min="0" max="100" value="0" />
                 </div>
-                <div id="background-gallery" class="bg-gallery" aria-label="Background image gallery"></div>
-                <button class="key-button" id="background-load-more" type="button">Load more themes</button>
+                <div id="background-gallery" class="bg-gallery" aria-label="背景画像ギャラリー"></div>
+                <button class="key-button" id="background-load-more" type="button">もっと表示</button>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Particles</h3>
-                <p>Add an animated particle layer over the background.</p>
+                <h3>パーティクル</h3>
+                <p>背景の上にアニメーションするパーティクルを追加します。</p>
               </div>
               <div class="settings-item-control">
                 <select id="particles-dropdown">
-                  <option value="off">Off</option>
-                  <option value="on">Stars</option>
-                  <option value="smoke">Smoke</option>
+                  <option value="off">オフ</option>
+                  <option value="on">星</option>
+                  <option value="smoke">煙</option>
                   <option value="aurora">Aurora</option>
                   <optgroup label="Shimmering Dots">
-                    <option value="grid">Grid</option>
-                    <option value="wiggle">Wiggle</option>
-                    <option value="wiggle-grid">Wiggle Grid</option>
-                    <option value="starfield">Starfield</option>
-                    <option value="twist">Twist</option>
-                    <option value="displace">Displace</option>
-                    <option value="shimmer">Shimmer</option>
-                    <option value="organic">Organic</option>
-                    <option value="shimmer-aurora">Aurora Dots</option>
-                    <option value="morph">Morph</option>
-                    <option value="meteors">Meteors</option>
+                    <option value="grid">グリッド</option>
+                    <option value="wiggle">ゆらぎ</option>
+                    <option value="wiggle-grid">ゆらぎグリッド</option>
+                    <option value="starfield">星空</option>
+                    <option value="twist">ねじれ</option>
+                    <option value="displace">変位</option>
+                    <option value="shimmer">きらめき</option>
+                    <option value="organic">オーガニック</option>
+                    <option value="shimmer-aurora">オーロラドット</option>
+                    <option value="morph">モーフ</option>
+                    <option value="meteors">流星</option>
                   </optgroup>
                 </select>
-                <button class="key-button" id="particles-custom-toggle" type="button">Customize</button>
+                <button class="key-button" id="particles-custom-toggle" type="button">カスタマイズ</button>
                 <div id="particles-custom-panel" style="display:none;">
                   <div id="particles-custom-fields"></div>
                 </div>
@@ -290,81 +290,81 @@
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Cursor Trail</h3>
-                <p>Choose a trail that follows your cursor.</p>
+                <h3>カーソルの軌跡</h3>
+                <p>カーソルを追う軌跡を選びます。</p>
               </div>
               <div class="settings-item-control">
                 <select id="pointer-trail-dropdown">
-                  <option value="default">Default</option>
-                  <option value="rainbow-trail">Rainbow Trail</option>
-                  <option value="rainbow-stars">Rainbow Stars</option>
-                  <option value="white-orbs">White Orbs</option>
-                  <option value="blue-orbs-trail">Blue Orbs Trail</option>
-                  <option value="curly-cursor">Curly Cursor</option>
-                  <option value="rainbow-ribbon">Rainbow Ribbon</option>
-                  <option value="fairy-dust">Fairy Dust</option>
-                  <option value="echo-trail">Echo Trail</option>
-                  <option value="chasing-cursors">Chasing Cursors</option>
-                  <option value="dot-trail">Dot Trail</option>
-                  <option value="bubble-trail">Bubbles</option>
-                  <option value="snowflake-trail">Snowflakes</option>
-                  <option value="afterglow">Afterglow</option>
-                  <option value="magnetic-trail">Magnetic Trail</option>
-                  <option value="color-trail">Color Trail</option>
-                  <option value="falling-stars">Falling Stars</option>
-                  <option value="tubes-trail">Tubes</option>
-                  <option value="pixel-cursor">Pixel Cursor</option>
-                  <option value="pixel-trail">Pixel Trail</option>
-                  <option value="pixel-reveal">Pixel Reveal</option>
-                  <option value="drawing-trail">Drawing Trail</option>
-                  <option value="tidal-trail">Tidal</option>
-                  <option value="fluid-trail">Fluid Trail</option>
-                  <option value="particle-dots">Particle Dots</option>
+                  <option value="default">既定</option>
+                  <option value="rainbow-trail">虹の軌跡</option>
+                  <option value="rainbow-stars">虹の星</option>
+                  <option value="white-orbs">白い玉</option>
+                  <option value="blue-orbs-trail">青い玉の軌跡</option>
+                  <option value="curly-cursor">カーリーカーソル</option>
+                  <option value="rainbow-ribbon">虹のリボン</option>
+                  <option value="fairy-dust">妖精の粉</option>
+                  <option value="echo-trail">残像の軌跡</option>
+                  <option value="chasing-cursors">追いかけるカーソル</option>
+                  <option value="dot-trail">点の軌跡</option>
+                  <option value="bubble-trail">泡</option>
+                  <option value="snowflake-trail">雪の結晶</option>
+                  <option value="afterglow">残光</option>
+                  <option value="magnetic-trail">磁石の軌跡</option>
+                  <option value="color-trail">色の軌跡</option>
+                  <option value="falling-stars">流れ星</option>
+                  <option value="tubes-trail">チューブ</option>
+                  <option value="pixel-cursor">ピクセルカーソル</option>
+                  <option value="pixel-trail">ピクセルの軌跡</option>
+                  <option value="pixel-reveal">ピクセル出現</option>
+                  <option value="drawing-trail">描画の軌跡</option>
+                  <option value="tidal-trail">潮流</option>
+                  <option value="fluid-trail">流体の軌跡</option>
+                  <option value="particle-dots">パーティクルの点</option>
                 </select>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Custom Cursor</h3>
-                <p>Choose the cursor that appears above the trail.</p>
+                <h3>カスタムカーソル</h3>
+                <p>軌跡の上に表示されるカーソルを選びます。</p>
               </div>
               <div class="settings-item-control">
                 <select id="pointer-custom-dropdown">
-                  <option value="default">Default</option>
-                  <option value="blue-orbs-cursor">Blue Orbs Cursor</option>
+                  <option value="default">既定</option>
+                  <option value="blue-orbs-cursor">青い玉カーソル</option>
                   <option value="the-sims">The Sims</option>
-                  <option value="magnetic-cursor">Magnetic Cursor</option>
-                  <option value="spring-cursor">Spring Cursor</option>
-                  <option value="inverted-cursor">Inverted Cursor</option>
-                  <option value="spotlight-cursor">Spotlight</option>
-                  <option value="spring-squash">Spring Squash</option>
+                  <option value="magnetic-cursor">磁石カーソル</option>
+                  <option value="spring-cursor">バネカーソル</option>
+                  <option value="inverted-cursor">反転カーソル</option>
+                  <option value="spotlight-cursor">スポットライト</option>
+                  <option value="spring-squash">バネつぶれ</option>
                 </select>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Cursor Click Effect</h3>
-                <p>Choose what happens when you click.</p>
+                <h3>クリック効果</h3>
+                <p>クリックしたときの効果を選びます。</p>
               </div>
               <div class="settings-item-control">
                 <select id="pointer-click-effect-dropdown">
-                  <option value="none">None</option>
-                  <option value="rainbow-trail">Rainbow Trail</option>
-                  <option value="white-orbs">White Orbs</option>
-                  <option value="blue-orbs-cursor">Blue Orbs Cursor</option>
+                  <option value="none">なし</option>
+                  <option value="rainbow-trail">虹の軌跡</option>
+                  <option value="white-orbs">白い玉</option>
+                  <option value="blue-orbs-cursor">青い玉カーソル</option>
                   <option value="the-sims">The Sims</option>
-                  <option value="afterglow">Afterglow Burst</option>
-                  <option value="magnetic-trail">Magnetic Burst</option>
-                  <option value="magnetic-cursor">Magnetic Cursor</option>
-                  <option value="color-trail">Color Trail</option>
-                  <option value="falling-stars">Falling Stars</option>
+                  <option value="afterglow">残光バースト</option>
+                  <option value="magnetic-trail">磁石バースト</option>
+                  <option value="magnetic-cursor">磁石カーソル</option>
+                  <option value="color-trail">色の軌跡</option>
+                  <option value="falling-stars">流れ星</option>
                 </select>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Idle Cursor Motion</h3>
-                <p>Let the cursor move gently while you are away.</p>
+                <h3>待機中のカーソル動き</h3>
+                <p>離れている間、カーソルをゆっくり動かします。</p>
               </div>
               <div class="settings-item-control">
                 <label class="switch">
@@ -379,25 +379,25 @@
           <h2 class="settings-group-title"><an>Pro</an>xy</h2>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Tabs Layout</h3>
-                <p>Show tabs across the top, or in a sidebar on the left.</p>
+                <h3>タブの配置</h3>
+                <p>タブを上部に並べるか、左のサイドバーに表示します。</p>
               </div>
               <div class="settings-item-control">
                 <select id="tabs-layout-dropdown">
-                  <option value="horizontal">Horizontal</option>
-                  <option value="vertical">Vertical</option>
+                  <option value="horizontal">横</option>
+                  <option value="vertical">縦</option>
                 </select>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Search Engine</h3>
-                <p>Change the search engine when searching.</p>
+                <h3>検索エンジン</h3>
+                <p>検索に使う検索エンジンを変更します。</p>
               </div>
               <div class="settings-item-control">
                 <select title="engine" id="engine" onchange="changeEngine(this)">
-                  <option value="Brave">Brave (Default)</option>
-                  <option value="Custom">Custom</option>
+                  <option value="Brave">Brave（既定）</option>
+                  <option value="Custom">カスタム</option>
                   <option value="Google">Google</option>
                   <option value="Bing">Bing</option>
                   <option value="Qwant">Qwant</option>
@@ -406,131 +406,131 @@
                   <option value="Ecosia">Ecosia</option>
                 </select>
                 <div id="engine-custom-row" style="display:none;">
-                  <input class="key-form" type="text" id="engine-form" placeholder="Custom search URL" name="engine" />
+                  <input class="key-form" type="text" id="engine-form" placeholder="カスタム検索URL" name="engine" />
                 </div>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Framework</h3>
+                <h3>フレームワーク</h3>
                 <p>
                   Choose the <an>pro</an>xy you want to use.
                 </p>
               </div>
               <div class="settings-item-control">
                 <select id="pChange">
-                  <option value="sj">Scramjet (Default)</option>
+                  <option value="sj">Scramjet（既定）</option>
                   <option value="uv">Ultraviolet</option>
                 </select>
               </div>
             </div>
             <div class="settings-item" data-sj-only style="display:none;">
               <div class="settings-item-info">
-                <h3>Transport</h3>
-                <p>Choose how Scramjet moves traffic.</p>
+                <h3>転送方式</h3>
+                <p>Scramjetの通信方法を選びます。</p>
               </div>
               <div class="settings-item-control">
-                <label>Transport</label>
+                <label>転送方式</label>
                 <select id="transport-dropdown">
-                  <option value="epoxy">Epoxy (Default)</option>
+                  <option value="epoxy">Epoxy（既定）</option>
                   <option value="libcurl">Libcurl</option>
                 </select>
               </div>
             </div>
             <div class="settings-item" data-sj-only style="display:none;">
               <div class="settings-item-info">
-                <h3>Wisp Server</h3>
-                <p>Point Scramjet at a different Wisp server</p>
+                <h3>Wispサーバー</h3>
+                <p>Scramjetの接続先Wispサーバーを変更します</p>
               </div>
               <div class="settings-item-control">
-                <label>Wisp Server</label>
+                <label>Wispサーバー</label>
                 <input class="key-form" type="text" id="wisp-input" placeholder="Wisp URL" />
               </div>
             </div>
             <div class="settings-item settings-item-plain" data-uv-only style="display:none;">
-                <h3>Transport</h3>
-                <p id="transport-note">Transport and Wisp server options apply to Scramjet. Select Scramjet under Framework to configure them.</p>
+                <h3>転送方式</h3>
+                <p id="transport-note">転送方式とWispサーバーの設定はScramjet用です。フレームワークでScramjetを選ぶと設定できます。</p>
             </div>
         </section>
 
         <section class="settings-card settings-group">
-          <h2 class="settings-group-title">Information</h2>
+          <h2 class="settings-group-title">情報</h2>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Export Save</h3>
+                <h3>セーブを書き出し</h3>
                 <p>Export your saved data on this site so you can import it on another
                   one. This is useful because this site might be blocked in the future,
                   but you don't want to lose your save data.
                 </p>
               </div>
               <div class="settings-item-control">
-                <button class="key-button" value="Export" onclick="exportSaveData();">Export Save</button>
+                <button class="key-button" value="Export" onclick="exportSaveData();">セーブを書き出し</button>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Import Save</h3>
-                <p>Load a save file you exported from this site or another one.</p>
-                <p id="warning">Importing a save file will overwrite your current saves!</p>
+                <h3>セーブを読み込み</h3>
+                <p>このサイトや他のサイトから書き出したセーブファイルを読み込みます。</p>
+                <p id="warning">読み込むと現在のセーブが上書きされます！</p>
               </div>
               <div class="settings-item-control">
-                <button class="key-button" value="Import" onclick="importSaveData();">Import Save</button>
+                <button class="key-button" value="Import" onclick="importSaveData();">セーブを読み込み</button>
               </div>
             </div>
             <div class="settings-item settings-item-plain">
-                <h3>Version</h3>
-                <p>Version: <span id="app-version">{{VERSION}}</span></p>
-                <p>Last Updated: <span id="last-updated">{{LAST_UPDATED}}</span></p>
+                <h3>バージョン</h3>
+                <p>バージョン： <span id="app-version">{{VERSION}}</span></p>
+                <p>最終更新： <span id="last-updated">{{LAST_UPDATED}}</span></p>
                 <p>
                   Questions? Join our
-                  <a href="https://discord.gg/interstellar">Discord community</a>,
+                  <a href="https://discord.gg/interstellar">Discordコミュニティ</a>,
                   email us at
                   <a href="mailto:hello@gointerstellar.app">hello@gointerstellar.app</a>, or
-                  <a href="https://docs.gointerstellar.app/faq">check our FAQ</a>!
+                  <a href="https://docs.gointerstellar.app/faq">FAQを見る</a>!
                 </p>
             </div>
         </section>
 
         <section class="settings-card settings-group">
-          <h2 class="settings-group-title">Storage &amp; Troubleshooting</h2>
+          <h2 class="settings-group-title">ストレージとトラブル対応</h2>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Reset Proxy Data</h3>
-                <p>Unregister service workers and clear inactive IndexedDB storage to help resolve proxy issues.</p>
+                <h3>プロキシデータをリセット</h3>
+                <p>Service Workerの登録解除と不要なIndexedDBの削除で、プロキシの問題を解消します。</p>
                 <p class="storage-status" id="storage-reset-status" role="status" aria-live="polite"></p>
               </div>
               <div class="settings-item-control">
-                <button class="key-button" id="storage-reset-button" type="button">Reset</button>
+                <button class="key-button" id="storage-reset-button" type="button">リセット</button>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Unregister Service Workers</h3>
-                <p>Unregister service workers associated with this site.</p>
+                <h3>Service Workerを登録解除</h3>
+                <p>このサイトのService Workerを登録解除します。</p>
                 <p class="storage-status" id="storage-sw-status" role="status" aria-live="polite"></p>
               </div>
               <div class="settings-item-control">
-                <button class="key-button" id="storage-sw-button" type="button">Unregister</button>
+                <button class="key-button" id="storage-sw-button" type="button">登録解除</button>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Clear IndexedDB Storage</h3>
-                <p>Delete inactive IndexedDB databases while preserving the active database.</p>
+                <h3>IndexedDBを削除</h3>
+                <p>使用中のデータベースを残して、不要なIndexedDBを削除します。</p>
                 <p class="storage-status" id="storage-idb-status" role="status" aria-live="polite"></p>
               </div>
               <div class="settings-item-control">
-                <button class="key-button" id="storage-idb-button" type="button">Clear</button>
+                <button class="key-button" id="storage-idb-button" type="button">削除</button>
               </div>
             </div>
             <div class="settings-item">
               <div class="settings-item-info">
-                <h3>Clear Cache Storage</h3>
-                <p>Remove cached resources and responses stored by this site. This clears Cache Storage, not necessarily the browser's HTTP cache.</p>
+                <h3>キャッシュを削除</h3>
+                <p>このサイトが保存したキャッシュを削除します（ブラウザのHTTPキャッシュとは別です）。</p>
                 <p class="storage-status" id="storage-cache-status" role="status" aria-live="polite"></p>
               </div>
               <div class="settings-item-control">
-                <button class="key-button" id="storage-cache-button" type="button">Clear</button>
+                <button class="key-button" id="storage-cache-button" type="button">削除</button>
               </div>
             </div>
         </section>
