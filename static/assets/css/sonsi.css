@@ -1,0 +1,105 @@
+/* SonsiSearch-style skin (visual only; IDs/classes used by JS are unchanged) */
+:root{
+  --background:#080b13;--surface:#101624;--surface-card:#101624;--surface-tile:#141d30;
+  --surface-raised:#182238;--surface-overlay:#101624;--surface-input:rgba(20,29,46,.72);
+  --surface-button:rgba(255,255,255,.05);--surface-button-hover:rgba(255,255,255,.09);
+  --surface-hover:rgba(255,255,255,.07);--surface-active:rgba(255,255,255,.11);
+  --surface-nav:rgba(11,16,32,.5);--surface-nav-active:rgba(255,255,255,.06);
+  --border:rgba(204,222,255,.13);--border-subtle:rgba(255,255,255,.06);--border-strong:rgba(142,180,255,.55);
+  --text:#f2f5fb;--text-muted:#9da8bb;--text-faint:#6b7890;
+  --accent:#89b2ff;--accent-hover:#a9c5ff;--accent-text:#0b1020;
+  --tab:#101624;--tab-active:#1b2740;--tab-hover:#16203a;
+  --radius-sm:10px;--radius-md:14px;--radius-lg:18px;
+  --sonsi-blue:#89b2ff;--sonsi-cyan:#8de7ed;--sonsi-glass:rgba(20,29,46,.72);
+}
+body{
+  background:
+    radial-gradient(ellipse at 48% -18%,#24365d 0,transparent 42%),
+    radial-gradient(ellipse at 94% 68%,rgba(20,48,59,.35) 0,transparent 30%),
+    var(--background)!important;
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* Nav: SonsiSearch header */
+.nav-bar{
+  margin:0;border-radius:0;min-height:68px;padding:0 clamp(16px,4vw,56px);
+  background:rgba(11,16,32,.5);border-bottom:1px solid rgba(255,255,255,.09);
+  box-shadow:none;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.nav-bar .icon{top:50%;transform:translateY(-50%);font-size:16px;font-weight:720;letter-spacing:-.35px;text-transform:none;display:flex;align-items:center;gap:10px}
+.nav-bar .icon img{display:none}
+.nav-bar .icon::before{content:"◉";color:#90bcff;font-size:22px;text-shadow:0 0 20px rgba(117,170,255,.55)}
+.nav-bar .icon::after{content:"SonsiSearch";color:var(--text)}
+.nav-bar .icon:hover{transform:translateY(-50%);filter:none}
+.nav-bar-right .navbar-link{
+  text-transform:none;font-size:13px;font-weight:600;color:var(--text-muted);
+  padding:9px 13px;border:1px solid rgba(255,255,255,.09);border-radius:12px;margin-left:8px;
+}
+.nav-bar-right .navbar-link:hover{font-size:13px;transform:none;color:var(--text);background:rgba(255,255,255,.04)}
+.navbar-icon{color:var(--sonsi-blue)}
+@media(max-width:768px){.nav-bar-right .navbar-link{font-size:13px}.nav-bar{min-height:60px}}
+/* Home hero */
+.hero-orbit{
+  width:58px;height:58px;margin:16vh auto 26px;display:grid;place-items:center;
+  border:1px solid rgba(138,186,255,.27);border-radius:19px;
+  background:linear-gradient(145deg,rgba(174,201,255,.13),rgba(102,232,228,.1));
+  box-shadow:inset 0 1px rgba(255,255,255,.2),0 12px 52px rgba(91,134,255,.15);
+  transform:rotate(-8deg);color:#9be4f0;font-size:29px;
+}
+.eyebrow{color:#8dabe0;font-size:10px;font-weight:720;letter-spacing:.17em;text-align:center;margin:0}
+.title{
+  margin:16px 0 8px;font-size:clamp(48px,8vw,84px);line-height:.99;letter-spacing:-.072em;
+  font-weight:680;text-transform:none;text-shadow:none;color:var(--text);
+}
+.title:hover{transform:none}
+.title .wordmark-accent{
+  background:linear-gradient(110deg,#f2f5fb 20%,#a9c8ff 62%,#87e1e5);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#splash{color:var(--text-muted);font-size:16px;margin:19px 0 34px;font-family:Inter,sans-serif;cursor:pointer}
+/* Search box: glass pill like SonsiSearch */
+.search-container{gap:14px;padding:0 24px;box-sizing:border-box}
+body.center #search-form{
+  width:min(100%,710px);min-height:66px;display:flex;align-items:center;gap:12px;
+  padding:7px 8px 7px 20px;border:1px solid rgba(206,221,255,.16);border-radius:18px;
+  background:linear-gradient(130deg,rgba(255,255,255,.04),rgba(255,255,255,.02)),var(--sonsi-glass);
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 18px 64px rgba(0,0,0,.2);
+  backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);
+  transition:border-color .2s,box-shadow .2s;box-sizing:border-box;
+}
+body.center #search-form:focus-within{border-color:rgba(142,180,255,.53);box-shadow:inset 0 1px rgba(255,255,255,.13),0 0 0 4px rgba(119,165,255,.07),0 18px 64px rgba(0,0,0,.2)}
+body.center #search-form::before{content:"⌕";color:#a9c6ff;font-size:26px;line-height:1}
+body.center #search-form #input{
+  flex:1;min-width:0;width:auto;height:auto;padding:0;border:0;outline:0;background:transparent;
+  color:var(--text);font-size:15px;text-align:left;box-shadow:none;font-family:Inter,sans-serif;
+}
+body.center #search-form #input::placeholder{color:var(--text-faint)}
+body.center #search-form::after{
+  content:"→";width:48px;height:48px;flex:none;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.11);border-radius:13px;color:#fff;font-size:25px;
+  background:linear-gradient(145deg,#88b2ff,#6183df);box-shadow:0 6px 22px rgba(85,120,223,.27);
+}
+.hint{color:var(--text-faint);font-size:12px;margin:2px 0 0}
+#nav-status{color:var(--sonsi-cyan);font-size:12px;min-height:1em;margin:0}
+#about-blank-button{
+  padding:9px 13px;border:1px solid rgba(255,255,255,.09);border-radius:12px;
+  background:transparent;color:var(--text-muted);font-size:13px;
+}
+#about-blank-button:hover{color:var(--text);background:rgba(255,255,255,.04)}
+@media(max-width:720px){
+  .hero-orbit{margin-top:12vh;width:54px;height:54px}
+  .title{font-size:clamp(46px,12vw,72px)}
+  body.center #search-form{min-height:60px;padding-left:15px;gap:8px}
+  body.center #search-form::after{width:43px;height:43px}
+}
+
+/* Tabs (/math): SonsiSearch browser toolbar feel */
+.browser-container{background:rgba(11,16,32,.5);border-bottom:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px)}
+.browser-button{color:var(--text-muted);border-radius:12px}
+.browser-button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.address-bar{
+  background:rgba(4,8,18,.35)!important;border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:13px!important;color:var(--text)!important;font-size:13px!important;
+}
+.address-bar:focus{border-color:rgba(143,180,255,.46)!important;box-shadow:0 0 0 3px rgba(131,170,255,.07)}

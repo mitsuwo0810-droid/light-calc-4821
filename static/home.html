@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/assets/css/global.css" />
   <link rel="stylesheet" href="/assets/css/home.css" />
   <link rel="stylesheet" href="/assets/css/nav.css" />
+  <link rel="stylesheet" href="/assets/css/sonsi.css" />
   <script src="/assets/js/storage.js"></script>
   <script src="/assets/js/main.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -19,12 +20,15 @@
 <body class="center">
   <div class="nav-bar"></div>
   <div class="main">
-    <h1 class="title"></h1>
+    <div class="hero-orbit" aria-hidden="true"><span>◉</span></div>
+    <p class="eyebrow">YOUR WINDOW TO THE WEB</p>
+    <h1 class="title">Search the<br /><span class="wordmark-accent">open web.</span></h1>
     <p id="splash"></p>
     <div class="search-container">
       <form id="search-form" method="POST">
-        <input id="input" class="truncate" placeholder="Search or enter a URL" type="text" />
+        <input id="input" class="truncate" placeholder="Search or enter a web address" type="text" />
       </form>
+      <p class="hint">Enter a search or a web address to get started</p>
       <p id="nav-status" aria-live="polite"></p>
       <button id="about-blank-button" type="button">Open in about:blank</button>
     </div>

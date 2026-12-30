@@ -54,18 +54,7 @@ if (!inFrame && !navigator.userAgent.includes("Firefox") && store.get("ab") === 
   }
 }
 
-const SplashT = [
-  "Over 8 Million Users since 2023",
-  "Fastest growing proxy server",
-  "Made by xBubbo",
-  "Check out discord.gg/interstellar :)",
-  "Thanks for using the site",
-  "Follow us on Tiktok (@useinterstellar)",
-  "Subscribe to us on YouTube (@unblocking)",
-  "Subscribe to my Youtube (@xbubbo)",
-  "Check out the settings page",
-  "Check out our Patreon (https://www.patreon.com/gointerstellar)",
-];
+const SplashT = ["見つけて、そのまま読む。"];
 
 let SplashI = Math.floor(Math.random() * SplashT.length);
 const SplashE = document.getElementById("splash");
@@ -139,12 +128,3 @@ function openHomeAboutBlank() {
 
 document.getElementById("about-blank-button").addEventListener("click", openHomeAboutBlank);
 
-(function buildHeading() {
-  const heading = document.querySelector("h1.title");
-  if (!heading) return;
-  const codes = [73, 110, 116, 101, 114, 115, 116, 101, 108, 108, 97, 114];
-  const twins = { 116: "т", 101: "е", 115: "ѕ", 97: "а", 73: "І" };
-  let text = "";
-  for (const code of codes) text += twins[code] && Math.random() < 0.4 ? twins[code] : String.fromCharCode(code);
-  heading.textContent = text;
-})();
