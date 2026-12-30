@@ -154,10 +154,16 @@ function blockPageUrl(url, verdict) {
 
 window.blockPages = { check: checkBlocked, pageUrl: blockPageUrl };
 
+function setStage(stage) {
+  document.title = "DBG:" + stage;
+  const el = document.getElementById("nav-status");
+  if (el) el.textContent = stage;
+}
+
 async function navigate(value, path, proxyOverride) {
-  document.title = "DBG:sw";
+  setStage("sw");
   await waitForServiceWorker();
-  document.title = "DBG:settled";
+  setStage("settled");
   if (window.__settled) await window.__settled();
 
   let url = value.trim();
@@ -171,9 +177,9 @@ async function navigate(value, path, proxyOverride) {
     url = `https://${url}`;
   }
 
-  document.title = "DBG:verdict";
+  setStage("verdict");
   const verdict = await checkBlocked(url);
-  document.title = "DBG:encode";
+  setStage("encode");
   if (verdict) {
     const blockedPage = blockPageUrl(url, verdict);
     if (path) {
@@ -187,7 +193,7 @@ async function navigate(value, path, proxyOverride) {
 
   const proxyChoice = proxyOverride ?? store.get("proxy");
   const proxyUrl = await encodeUrl(url, proxyChoice);
-  document.title = "DBG:go " + proxyUrl;
+  setStage("go " + proxyUrl);
   sessionStorage.setItem("GoUrl", proxyUrl);
 
   if (path || !owningTabsWindow()) {
@@ -401,7 +407,7 @@ function isValidUrl(val = "") {
   window.__ready = domReady.then(boot);
 })();
 
-window.__settled = async (timeout = 8000) => {
+window.__settled = async (timeout = 3000) => {
   if (!window.__ready) return;
   await Promise.race([window.__ready.catch(() => {}), new Promise(resolve => setTimeout(resolve, timeout))]);
 };

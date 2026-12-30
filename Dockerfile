@@ -7,7 +7,7 @@ COPY ["package.json", "pnpm-lock.yaml", "./"]
 COPY vendor ./vendor
 COPY patches ./patches
 
-RUN corepack enable && pnpm install --prod --frozen-lockfile
+RUN npm install -g pnpm@10.33.0 && pnpm install --prod --frozen-lockfile
 
 COPY . .
 

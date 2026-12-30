@@ -187,7 +187,11 @@ async function startNodeServer() {
 
   const jsStaticOptions = {
     setHeaders: (res, filePath) => {
+      // Unbuilt (static/) serving has no build marker, so HTML/JS/CSS must
+      // always revalidate; otherwise browsers can keep running a stale
+      // search.js after a deploy (observed 2026-12-26: debug build never ran).
       if (useAssetCache && filePath.startsWith(SERVE_DIR)) res.setHeader("Cache-Control", cacheControlFor(filePath));
+      else if (/\.(?:html|js|mjs|css)$/.test(filePath)) res.setHeader("Cache-Control", REVALIDATE_CACHE);
       const ext = path.extname(filePath);
       if (ext === ".js" || ext === ".mjs") {
         res.type("text/javascript");
@@ -240,7 +244,7 @@ async function startNodeServer() {
 
   for (const [servePath, file] of pageFiles) {
     app.get(servePath, (_req, res) => {
-      if (useAssetCache) res.setHeader("Cache-Control", REVALIDATE_CACHE);
+      res.setHeader("Cache-Control", REVALIDATE_CACHE);
       res.sendFile(path.join(SERVE_DIR, file));
     });
   }
