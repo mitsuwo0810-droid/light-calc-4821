@@ -21,11 +21,13 @@
   "author": "UseInterstellar",
   "license": "GPL-3.0-or-later",
   "dependencies": {
+    "@mercuryworkshop/bare-as-module3": "^2.2.5",
     "@mercuryworkshop/bare-mux": "^2.1.9",
     "@mercuryworkshop/epoxy-transport": "file:vendor/mercuryworkshop-epoxy-transport-2.1.28-epx.e5f13bb.tgz",
     "@mercuryworkshop/libcurl-transport": "^1.5.2",
     "@mercuryworkshop/wisp-js": "^0.4.1",
     "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
+    "@tomphttp/bare-server-node": "^2.0.6",
     "@useinterstellar/scramjet": "^1.1.0-fixed",
     "chalk": "^5.4.1",
     "cors": "^2.8.5",

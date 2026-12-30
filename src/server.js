@@ -240,6 +240,11 @@ async function startNodeServer() {
     app.use("/baremux/", express.static(baremuxPath));
     app.use("/assets/ultraviolet/", express.static(uvPath, jsStaticOptions));
     app.use("/assets/scramjet/", express.static(scramjetPath, jsStaticOptions));
+    // HTTPS (Bare) transport for networks where WebSocket is blocked.
+    const { createBareServer } = require("@tomphttp/bare-server-node");
+    const bare = createBareServer("/bare/");
+    app.use("/baremod/", express.static(path.join(root, "node_modules/@mercuryworkshop/bare-as-module3/dist")));
+    app.use((req, res, next) => (bare.shouldRoute(req) ? bare.routeRequest(req, res) : next()));
   }
 
   for (const [servePath, file] of pageFiles) {

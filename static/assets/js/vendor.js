@@ -4,4 +4,5 @@ self.__deps = {
   baremuxWorker: "/baremux/worker.js",
   epoxy: "/epoxy/index.mjs",
   libcurl: "/libcurl/index.mjs",
+  bare: "/baremod/index.mjs",
 };
