@@ -163,12 +163,14 @@ async function startNodeServer() {
     res.json({ ok: true });
   });
   app.get("/api/status", (req, res) => res.json({ unlocked: gateAuthed(req) }));
+  const BARE_TOKEN = createHash("sha256").update("bare:" + GATE_TOKEN).digest("hex").slice(0, 32);
+  app.get("/api/transport-token", (req, res) => gateAuthed(req) ? res.json({ token: BARE_TOKEN }) : res.status(401).json({}));
   app.get("/api/cookie-test", (req, res) => {
     if (req.query.set) { res.setHeader("Set-Cookie", "dentaku_probe=1; SameSite=Lax; Path=/; Max-Age=60"); return res.json({ set: true }); }
     res.json({ cookie: (req.headers.cookie || "").includes("dentaku_probe=1") });
   });
   app.use((req, res, next) => {
-    if (gateAuthed(req) || GATE_PUBLIC.has(req.path)) return next();
+    if (gateAuthed(req) || GATE_PUBLIC.has(req.path) || /^\/bare\/[0-9a-f]{32}\//.test(req.path)) return next();
     if (req.path === "/") return res.sendFile(path.join(STATIC_DIR, "calculator.html"));
     return res.status(404).type("html").send("<!doctype html><html lang=ja><meta charset=utf-8><title>ページが見つかりませんでした</title><body style='font-family:sans-serif;text-align:center;padding:3em'><h1>ページが見つかりませんでした。</h1><p><a href='/'>電卓に戻る</a> / <a href='/diagnostics.html'>接続診断</a></p>");
   });
@@ -244,7 +246,13 @@ async function startNodeServer() {
     const { createBareServer } = require("@tomphttp/bare-server-node");
     const bare = createBareServer("/bare/");
     app.use("/baremod/", express.static(path.join(root, "node_modules/@mercuryworkshop/bare-as-module3/dist")));
-    app.use((req, res, next) => (bare.shouldRoute(req) ? bare.routeRequest(req, res) : next()));
+    app.use((req, res, next) => {
+      // Bare client fetches with credentials:"omit", so auth rides in the path.
+      const m = req.path.match(/^\/bare\/([0-9a-f]{32})(\/.*)?$/);
+      if (!m || m[1] !== BARE_TOKEN) return next();
+      req.url = "/bare" + (m[2] || "/") + (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "");
+      return bare.routeRequest(req, res);
+    });
   }
 
   for (const [servePath, file] of pageFiles) {

@@ -348,7 +348,8 @@ function isValidUrl(val = "") {
   async function applyWispTransport(connection, wisp) {
     // If WebSocket is blocked on this network, use the HTTPS Bare transport.
     if (vendor.bare && !(await wispReachable(wisp))) {
-      await ensureTransport(connection, vendor.bare, [`${location.origin}/bare/`], `${vendor.bare}|bare`);
+      const { token } = await (await fetch("/api/transport-token")).json();
+      await ensureTransport(connection, vendor.bare, [`${location.origin}/bare/${token}/`], `${vendor.bare}|bare|${token}`);
       return;
     }
     if (store.get("transport") === "libcurl") {
