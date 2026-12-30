@@ -103,3 +103,12 @@ body.center #search-form::after{
   border-radius:13px!important;color:var(--text)!important;font-size:13px!important;
 }
 .address-bar:focus{border-color:rgba(143,180,255,.46)!important;box-shadow:0 0 0 3px rgba(131,170,255,.07)}
+
+/* Nav QR button + modal */
+button.navbar-link{background:none;font-family:inherit;cursor:pointer}
+.qr-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(4,6,12,.66);backdrop-filter:blur(8px)}
+.qr-card{position:relative;padding:28px;border-radius:20px;background:var(--surface-card,#101624);border:1px solid var(--border,rgba(204,222,255,.13));text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.qr-code{width:min(72vw,280px);margin:0 auto;background:#fff;border-radius:12px;padding:8px}
+.qr-code svg{display:block;width:100%;height:auto}
+.qr-url{margin:16px 0 0;color:var(--text-muted,#9da8bb);font-size:13px;word-break:break-all}
+.qr-close{position:absolute;top:8px;right:12px;border:0;background:none;color:var(--text-muted,#9da8bb);font-size:24px;cursor:pointer}

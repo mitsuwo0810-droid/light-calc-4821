@@ -408,8 +408,44 @@ document.addEventListener("DOMContentLoaded", () => {
         <a class="navbar-link" href="/quiz"><i class="fa-solid fa-gamepad navbar-icon"></i>${obfuscateNav("Games")}</a>
         <a class="navbar-link" href="/tools"><i class="fa-solid fa-phone navbar-icon"></i>${obfuscateNav("Apps")}</a>
         <a class="navbar-link" href="/memo"><i class="fa-solid fa-gear navbar-icon settings-icon"></i>${obfuscateNav("Settings")}</a>
+        <a class="navbar-link" href="https://site--re32chan--2vm8b8p8w46h.code.run/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comments navbar-icon"></i>BBS</a>
+        <button class="navbar-link qr-open" type="button" aria-haspopup="dialog"><i class="fa-solid fa-qrcode navbar-icon"></i>QR</button>
       </div>`;
     nav.innerHTML = html;
+
+    // QR share: encodes only the top URL (no passphrase).
+    const qrButton = nav.querySelector(".qr-open");
+    qrButton?.addEventListener("click", async () => {
+      if (!window.qrcode) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "/assets/js/qrcode.js";
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        }).catch(() => null);
+      }
+      document.querySelector(".qr-modal")?.remove();
+      const url = location.origin + "/";
+      const modal = document.createElement("div");
+      modal.className = "qr-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-label", "QRコード");
+      let qrHtml = "";
+      try {
+        const qr = window.qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        qrHtml = qr.createSvgTag({ cellSize: 6, margin: 16, scalable: true });
+      } catch {
+        qrHtml = "";
+      }
+      modal.innerHTML = `<div class="qr-card"><button class="qr-close" type="button" aria-label="閉じる">×</button><div class="qr-code">${qrHtml}</div><p class="qr-url">${url}</p></div>`;
+      document.body.appendChild(modal);
+      const close = () => modal.remove();
+      modal.querySelector(".qr-close").addEventListener("click", close);
+      modal.addEventListener("click", event => { if (event.target === modal) close(); });
+    });
   }
 
   // Favicon and Name Logic.
