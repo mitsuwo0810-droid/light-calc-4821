@@ -153,3 +153,5 @@ body.center #search-form::before,body.center #search-form::after{content:none}
 .library-remove:hover,.library-clear:hover{color:var(--text);background:var(--surface-button-hover)}
 .library-empty{color:var(--text-faint);font-size:14px}
 #bookmark-button{font-size:18px;color:var(--sonsi-blue)}
+
+.hero-logo{max-width:min(520px,86vw);height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 6px 24px rgba(80,120,255,.35));}

@@ -1,3 +1,12 @@
+// Guard against nesting: if this tabs page was loaded inside another tab's
+// iframe, it would show a second address bar. Fall back to the home page.
+try {
+  const parentFrames = window.parent !== window ? window.parent.document.getElementById("frame-container") : null;
+  if (parentFrames && window.frameElement?.parentElement === parentFrames) {
+    location.replace("/notes");
+  }
+} catch {}
+
 function isUrl(val = "") {
   return /^http(s?):\/\//.test(val) || (val.includes(".") && val[0] !== " ");
 }
@@ -6,12 +15,12 @@ function prependHttps(url) {
   return url.startsWith("http://") || url.startsWith("https://") ? url : `https://${url}`;
 }
 
-function isScramjetEnabled() {
-  return store.get("proxy") === "sj";
+function isScramjetEnabled(proxyOverride) {
+  return (proxyOverride ?? store.get("proxy")) === "sj";
 }
 
-async function encodeProxyUrl(url) {
-  if (isScramjetEnabled()) {
+async function encodeProxyUrl(url, proxyOverride) {
+  if (isScramjetEnabled(proxyOverride)) {
     if (window.__ready && !window.__urls?.encodeUrl) {
       await Promise.race([window.__ready.catch(() => {}), new Promise(resolve => setTimeout(resolve, 3000))]);
     }
@@ -45,6 +54,21 @@ function realDestinationOf(url, base) {
   const absolute = resolveAgainst(url, base);
   if (absolute.includes("/uv/scramjet/") && window.__urls?.decodeUrl) return window.__urls.decodeUrl(absolute);
   return absolute;
+}
+
+function realUrlFromHref(href) {
+  try {
+    const url = new URL(href, window.location.origin);
+    if (url.origin !== window.location.origin) return url.href;
+    if (url.pathname.includes("/uv/scramjet/")) return window.__urls?.decodeUrl ? window.__urls.decodeUrl(url.href) : null;
+    if (url.pathname.startsWith("/uv/")) {
+      const path = url.href.replace(window.location.origin, "").replace("/uv/", "");
+      return __uv$config.decodeUrl ? __uv$config.decodeUrl(path) : window.decode.xor(path);
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 function resolveAgainst(url, base) {
@@ -353,7 +377,7 @@ window.addEventListener("load", () => {
     });
   }
 
-  async function navigateFrame(frame, url) {
+  async function navigateFrame(frame, url, proxyOverride) {
     if (window.__settled) await window.__settled();
     const verdict = await window.blockPages.check(url);
     if (verdict) {
@@ -364,7 +388,7 @@ window.addEventListener("load", () => {
       return;
     }
     window.library?.recordHistory(url);
-    const proxyUrl = await encodeProxyUrl(url);
+    const proxyUrl = await encodeProxyUrl(url, proxyOverride);
     delete frame.dataset.blockedUrl;
     frame.src = proxyUrl;
     frame.dataset.tabUrl = url;
@@ -391,7 +415,14 @@ window.addEventListener("load", () => {
     if (event.origin !== location.origin || !data || data.type !== "interstellar:tabs-navigate") return;
     const frame = Array.from(document.querySelectorAll("#frame-container iframe")).find(f => f.contentWindow === event.source);
     if (!frame || !addressBar.stripZeroWidth(String(data.value ?? "")).trim()) return;
-    navigateFrame(frame, toTargetUrl(data.value));
+    const destination = toTargetUrl(data.value);
+    // Home search / Quick sites / bookmarks / history open a fresh tab by
+    // default; reusing the current iframe often left result links dead.
+    if (data.newTab && window.__openUrlInNewTab) {
+      window.__openUrlInNewTab(destination, data.proxy);
+    } else {
+      navigateFrame(frame, destination, data.proxy);
+    }
   });
 });
 
@@ -445,19 +476,60 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function openInNewTab(destination) {
-    const verdict = await window.blockPages.check(destination);
+    // Never nest the tabs page itself inside a tab (double address bar).
+    try {
+      const parsed = new URL(destination, window.location.origin);
+      if (parsed.origin === window.location.origin && parsed.pathname === "/math") destination = "/notes";
+    } catch {}
+    const realUrl = realUrlFromHref(destination);
+    const verdict = realUrl ? await window.blockPages.check(realUrl) : null;
     if (verdict) {
-      createNewTab(window.blockPages.pageUrl(destination, verdict)).dataset.blockedUrl = destination;
+      const frame = createNewTab(window.blockPages.pageUrl(realUrl, verdict));
+      frame.dataset.blockedUrl = realUrl;
+      frame.dataset.tabUrl = realUrl;
+      addressBar.setAddress(realUrl);
       return;
     }
     const proxyUrl = destination.startsWith("/") || destination.startsWith(window.location.origin) ? destination : window.__mkurl ? window.__mkurl(destination) : `/uv/${__uv$config.encodeUrl(destination)}`;
-    createNewTab(proxyUrl);
+    const frame = createNewTab(proxyUrl);
+    if (realUrl) {
+      frame.dataset.tabUrl = realUrl;
+      window.library?.recordHistory(realUrl);
+      addressBar.setAddress(realUrl);
+    }
   }
 
-  function handleTopNavigation(event) {
+  // Open a real (unproxied) URL in a fresh tab. Used by the home page's
+  // search / Quick sites / bookmarks / history via postMessage.
+  window.__openUrlInNewTab = async (url, proxyOverride) => {
+    if (window.__settled) await window.__settled();
+    const verdict = await window.blockPages.check(url);
+    if (verdict) {
+      const frame = createNewTab(window.blockPages.pageUrl(url, verdict));
+      frame.dataset.blockedUrl = url;
+      frame.dataset.tabUrl = url;
+      addressBar.setAddress(url);
+      return;
+    }
+    window.library?.recordHistory(url);
+    const frame = createNewTab(await encodeProxyUrl(url, proxyOverride));
+    frame.dataset.tabUrl = url;
+    addressBar.setAddress(url);
+  };
+
+  // Tab iframes are sandboxed without allow-popups / allow-top-navigation,
+  // so links with target="_blank" (common on search result pages), "_top",
+  // "_parent" or a named target silently do nothing when clicked. Intercept
+  // them in the capture phase and open the destination in a new tab instead.
+  function handleFrameNavigation(event, frame) {
     const isSubmit = event.type === "submit";
-    const source = isSubmit ? event.target : event.target?.closest?.("a[target], area[target]");
-    if (source?.target?.toLowerCase() !== "_top") return;
+    const source = isSubmit ? event.target : event.target?.closest?.("a[href], area[href]");
+    if (!source || source.hasAttribute?.("download")) return;
+
+    const baseTarget = source.ownerDocument?.querySelector?.("base[target]")?.target || "";
+    const target = (source.target || baseTarget || "").toLowerCase();
+    const wantsNewTab = event.type === "auxclick" ? event.button === 1 : Boolean(event.ctrlKey || event.metaKey);
+    if (!wantsNewTab && (!target || target === "_self")) return;
 
     let destination;
     if (isSubmit) {
@@ -471,9 +543,22 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       destination = source.href;
     }
-    if (!destination) return;
+    if (!destination || /^(javascript|mailto|tel|sms|data|blob):/i.test(destination)) return;
 
     event.preventDefault();
+    event.stopPropagation();
+
+    // Internal pages (home/apps/games/settings) link out to real sites such
+    // as BBS; keep those as real browser tabs instead of proxying them.
+    let parsed = null;
+    try {
+      parsed = new URL(destination, window.location.origin);
+    } catch {}
+    const isProxied = parsed?.origin === window.location.origin && parsed.pathname.startsWith("/uv/");
+    if (addressBar.internalPageOf(frame) && parsed && parsed.origin !== window.location.origin && !isProxied) {
+      window.open(destination, "_blank", "noopener,noreferrer");
+      return;
+    }
     openInNewTab(destination);
   }
 
@@ -518,22 +603,41 @@ document.addEventListener("DOMContentLoaded", () => {
         newIframe.contentWindow.open = url => {
           const blank = !url || url === "about:blank";
           const target = blank ? null : realDestinationOf(String(url), realUrlOf(newIframe));
-          const proxyUrl = blank ? null : window.__mkurl ? window.__mkurl(target) : `/uv/${__uv$config.encodeUrl(target)}`;
-          return createNewTab(proxyUrl).contentWindow;
+          // Opening our own tabs page would nest a second address bar.
+          let proxyUrl = null;
+          if (!blank) {
+            let parsed = null;
+            try {
+              parsed = new URL(target, window.location.origin);
+            } catch {}
+            if (parsed?.origin === window.location.origin && parsed.pathname === "/math") proxyUrl = "/notes";
+            else if (parsed?.origin === window.location.origin && parsed.pathname.startsWith("/uv/")) proxyUrl = parsed.href;
+            else proxyUrl = window.__mkurl ? window.__mkurl(target) : `/uv/${__uv$config.encodeUrl(target)}`;
+          }
+          const frame = createNewTab(proxyUrl);
+          const realUrl = blank ? null : realUrlFromHref(proxyUrl) || target;
+          if (realUrl && /^https?:\/\//.test(realUrl)) {
+            frame.dataset.tabUrl = realUrl;
+            window.library?.recordHistory(realUrl);
+          }
+          return frame.contentWindow;
         };
 
         const formProto = newIframe.contentWindow.HTMLFormElement.prototype;
         for (const method of ["submit", "requestSubmit"]) {
           const original = formProto[method];
           formProto[method] = function (...args) {
-            if (this.target?.toLowerCase() === "_top") this.target = "_self";
+            // Programmatic submits bypass the submit event; keep them in
+            // this frame instead of letting the sandbox swallow them.
+            if (this.target && this.target.toLowerCase() !== "_self") this.target = "_self";
             return original.apply(this, args);
           };
         }
 
         const doc = newIframe.contentDocument;
-        doc.addEventListener("click", handleTopNavigation, true);
-        doc.addEventListener("submit", handleTopNavigation, true);
+        doc.addEventListener("click", event => handleFrameNavigation(event, newIframe), true);
+        doc.addEventListener("auxclick", event => handleFrameNavigation(event, newIframe), true);
+        doc.addEventListener("submit", event => handleFrameNavigation(event, newIframe), true);
       } catch {}
       addressBar.updateAddressBar();
     });

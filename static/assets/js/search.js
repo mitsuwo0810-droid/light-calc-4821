@@ -86,7 +86,9 @@ const input = document.getElementById("input");
 if (form && input && !isTabsPage()) {
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (askOwningTabs(input.value)) return;
+    // Default to a fresh tab: reusing the home tab's iframe often left search
+    // result links unresponsive, while a new tab worked.
+    if (askOwningTabs(input.value, true)) return;
     try {
       if (isInTabMode) await navigate(input.value, "");
       else await navigate(input.value, "/math");
@@ -161,6 +163,9 @@ function setStage(stage) {
 }
 
 async function navigate(value, path, proxyOverride) {
+  // Never load the tabs page (/math) inside a tab iframe: that stacks a
+  // second address bar. The shell opens it as a new tab instead.
+  if (path && askOwningTabs(value, true, proxyOverride)) return;
   setStage("sw");
   await waitForServiceWorker();
   setStage("settled");
@@ -205,6 +210,10 @@ async function navigate(value, path, proxyOverride) {
 }
 
 function openUrl(value, proxyOverride) {
+  // Inside the tabs shell, hand the navigation to the shell and open a new
+  // tab. Navigating this frame to /math instead nested a second tabs page
+  // (with its own address bar) inside the current tab.
+  if (askOwningTabs(value, true, proxyOverride)) return;
   navigate(value, "/math", proxyOverride);
 }
 
@@ -428,9 +437,9 @@ function owningTabsWindow() {
   }
 }
 
-function askOwningTabs(value) {
+function askOwningTabs(value, newTab = false, proxy = undefined) {
   const tabs = owningTabsWindow();
   if (!tabs) return false;
-  tabs.postMessage({ type: "interstellar:tabs-navigate", value }, location.origin);
+  tabs.postMessage({ type: "interstellar:tabs-navigate", value, newTab: Boolean(newTab), proxy }, location.origin);
   return true;
 }
