@@ -162,17 +162,81 @@ async function startNodeServer() {
     const hb = createHash("sha256").update(String(b)).digest();
     return timingSafeEqual(ha, hb);
   };
-  app.get("/control", (req, res) => {
+  // Returns true/false, or null when admin is disabled (env unset).
+  const adminAuthed = req => {
     const adminUser = process.env.ADMIN_USER || "";
     const adminPass = process.env.ADMIN_PASS || "";
-    if (!adminUser || !adminPass) return res.status(404).type("text").send("Not found");
+    if (!adminUser || !adminPass) return null;
     const [scheme, encoded] = (req.headers.authorization || "").split(" ");
-    let ok = false;
     if (scheme === "Basic" && encoded) {
       const decoded = Buffer.from(encoded, "base64").toString("utf8");
       const i = decoded.indexOf(":");
-      if (i > 0) ok = safeEq(decoded.slice(0, i), adminUser) && safeEq(decoded.slice(i + 1), adminPass);
+      if (i > 0) return safeEq(decoded.slice(0, i), adminUser) && safeEq(decoded.slice(i + 1), adminPass);
     }
+    return false;
+  };
+
+  // Global chat: in-memory only (cleared on restart), latest 100 messages.
+  // Reading/posting requires the calculator-gate cookie; the admin
+  // endpoints sit behind the same Basic auth as /control. Message text
+  // is stored raw and always rendered via textContent on the client.
+  const chatMessages = [];
+  let chatSeq = 0;
+  const chatRate = new Map(); // ip -> [timestamps]
+  const chatIp = req => String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  const chatRateOk = req => {
+    const now = Date.now();
+    const list = (chatRate.get(chatIp(req)) || []).filter(t => now - t < 60000);
+    if (list.length >= 10 || (list.length && now - list[list.length - 1] < 2000)) return false;
+    list.push(now);
+    chatRate.set(chatIp(req), list);
+    if (chatRate.size > 1000) chatRate.clear();
+    return true;
+  };
+  const chatPost = (name, body, admin) => {
+    const msg = { id: ++chatSeq, name, body, admin: Boolean(admin), at: Date.now() };
+    chatMessages.push(msg);
+    if (chatMessages.length > 100) chatMessages.splice(0, chatMessages.length - 100);
+    return msg;
+  };
+  const chatClean = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+  app.get("/api/chat", (req, res) => {
+    if (!gateAuthed(req)) return res.status(401).json({ ok: false });
+    res.set("Cache-Control", "no-store").json({ ok: true, messages: chatMessages });
+  });
+  app.post("/api/chat", express.json({ limit: "4kb" }), (req, res) => {
+    if (!gateAuthed(req)) return res.status(401).json({ ok: false });
+    const body = chatClean(req.body?.body, 300);
+    if (!body) return res.status(400).json({ ok: false, error: "empty" });
+    if (!chatRateOk(req)) return res.status(429).json({ ok: false, error: "rate" });
+    const name = chatClean(req.body?.name, 24) || "匿名";
+    res.json({ ok: true, message: chatPost(name, body, false) });
+  });
+  app.get("/api/chat/admin", (req, res) => {
+    const ok = adminAuthed(req);
+    if (ok === null) return res.status(404).json({ ok: false });
+    if (!ok) return res.status(401).json({ ok: false });
+    res.set("Cache-Control", "no-store").json({ ok: true, messages: chatMessages });
+  });
+  app.post("/api/chat/admin", express.json({ limit: "4kb" }), (req, res) => {
+    const ok = adminAuthed(req);
+    if (ok === null) return res.status(404).json({ ok: false });
+    if (!ok) return res.status(401).json({ ok: false });
+    const body = chatClean(req.body?.body, 300);
+    if (!body) return res.status(400).json({ ok: false, error: "empty" });
+    res.json({ ok: true, message: chatPost("管理者", body, true) });
+  });
+  app.delete("/api/chat", (req, res) => {
+    const ok = adminAuthed(req);
+    if (ok === null) return res.status(404).json({ ok: false });
+    if (!ok) return res.status(401).json({ ok: false });
+    chatMessages.length = 0;
+    res.json({ ok: true });
+  });
+
+  app.get("/control", (req, res) => {
+    const ok = adminAuthed(req);
+    if (ok === null) return res.status(404).type("text").send("Not found");
     if (!ok) {
       res.setHeader("WWW-Authenticate", 'Basic realm="control", charset="UTF-8"');
       return res.status(401).type("text").send("Authentication required");
@@ -188,7 +252,13 @@ async function startNodeServer() {
       main{max-width:720px;margin:0 auto;padding:48px 20px}h1{font-size:28px}h1 span{background:linear-gradient(90deg,#60a5fa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
       .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px;margin:16px 0;backdrop-filter:blur(8px)}
       table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:first-child{color:#94a3b8}
-      a{color:#7dd3fc;text-decoration:none;margin-right:14px}a:hover{text-decoration:underline}</style></head><body><main>
+      a{color:#7dd3fc;text-decoration:none;margin-right:14px}a:hover{text-decoration:underline}
+      #chat-list{max-height:320px;overflow-y:auto;display:grid;gap:6px;margin:10px 0}
+      .chat-msg{font-size:14px;line-height:1.5;word-break:break-word}.chat-msg b{color:#7dd3fc}.chat-msg.admin b{color:#fbbf24}
+      .chat-msg time{color:#64748b;font-size:11px;margin-left:6px}.chat-note{color:#94a3b8;font-size:12px}
+      #chat-form{display:flex;gap:8px}#chat-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e9f5;padding:9px 12px;font:inherit}
+      button{background:linear-gradient(90deg,#2563eb,#06b6d4);border:0;border-radius:10px;color:#fff;padding:9px 16px;font:inherit;cursor:pointer}
+      #chat-clear{background:rgba(255,255,255,.08);color:#fca5a5}</style></head><body><main>
       <h1>Sonsi<span>Search</span> Control</h1>
       <div class="card"><table>
       <tr><td>稼働時間</td><td>${Math.floor(up / 3600)}時間 ${Math.floor(up % 3600 / 60)}分 ${up % 60}秒</td></tr>
@@ -197,6 +267,18 @@ async function startNodeServer() {
       <tr><td>電卓ゲート</td><td>${GATE_PASS ? "有効" : "無効（合言葉未設定）"}</td></tr>
       </table></div>
       <div class="card"><table>${envRows}</table></div>
+      <div class="card"><h2 style="margin:0">グローバルチャット</h2>
+      <p class="chat-note">直近100件をメモリに保持します。サーバー再起動で消えます。</p>
+      <div id="chat-list"></div>
+      <form id="chat-form"><input id="chat-input" maxlength="300" placeholder="管理者として投稿" autocomplete="off"><button type="submit">送信</button><button type="button" id="chat-clear">全削除</button></form></div>
+      <script>
+      const chatList=document.getElementById("chat-list");
+      function renderChat(messages){chatList.textContent="";for(const m of messages){const row=document.createElement("div");row.className="chat-msg"+(m.admin?" admin":"");const name=document.createElement("b");name.textContent=m.name;const time=document.createElement("time");time.textContent=new Date(m.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});const body=document.createElement("span");body.textContent=" "+m.body;row.append(name,time,body);chatList.append(row);}chatList.scrollTop=chatList.scrollHeight;}
+      async function loadChat(){try{const r=await fetch("/api/chat/admin");if(r.ok)renderChat((await r.json()).messages||[]);}catch{}}
+      loadChat();setInterval(()=>{if(!document.hidden)loadChat();},4000);
+      document.getElementById("chat-form").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chat-input");const body=input.value.trim();if(!body)return;input.value="";await fetch("/api/chat/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});loadChat();});
+      document.getElementById("chat-clear").addEventListener("click",async()=>{if(!confirm("チャットを全て削除しますか？"))return;await fetch("/api/chat",{method:"DELETE"});loadChat();});
+      </script>
       <div class="card"><a href="/">トップ</a><a href="/notes">Home</a><a href="/math">Browser</a><a href="/memo">Settings</a><a href="/diagnostics.html">接続診断</a><a href="/healthz">healthz</a></div>
       </main></body></html>`);
   });

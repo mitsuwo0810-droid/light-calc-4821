@@ -35,8 +35,29 @@
       <button id="about-blank-button" type="button">Open in about:blank</button>
     </div>
     <section class="quick-sites-section" aria-label="Quick links">
-      <div class="section-heading"><div><span class="eyebrow">YOUR SHORTCUTS</span><h2>Quick sites</h2></div></div>
-      <div class="site-grid"><button class="site-card" type="button" onclick="openUrl('https://www.youtube.com')"><span class="site-glyph">Y</span><span class="site-copy"><strong>YouTube</strong><small>youtube.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://discord.com/app')"><span class="site-glyph">D</span><span class="site-copy"><strong>Discord</strong><small>discord.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://www.reddit.com')"><span class="site-glyph">R</span><span class="site-copy"><strong>Reddit</strong><small>reddit.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://www.tiktok.com')"><span class="site-glyph">T</span><span class="site-copy"><strong>TikTok</strong><small>tiktok.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://open.spotify.com')"><span class="site-glyph">S</span><span class="site-copy"><strong>Spotify</strong><small>open.spotify.com</small></span><span class="site-arrow">↗</span></button><button class="site-card" type="button" onclick="openUrl('https://github.com')"><span class="site-glyph">G</span><span class="site-copy"><strong>GitHub</strong><small>github.com</small></span><span class="site-arrow">↗</span></button></div>
+      <div class="section-heading"><div><span class="eyebrow">YOUR SHORTCUTS</span><h2>Quick sites</h2></div><button id="quick-edit-toggle" class="quick-edit-toggle" type="button">Edit</button></div>
+      <div class="site-grid" id="quick-sites-grid"></div>
+      <div id="quick-edit-panel" class="quick-edit-panel" hidden>
+        <div id="quick-edit-list"></div>
+        <form id="quick-add-form" class="quick-add-form">
+          <input id="quick-add-name" type="text" maxlength="40" placeholder="Name" autocomplete="off" />
+          <input id="quick-add-url" type="text" placeholder="example.com" autocomplete="off" />
+          <button type="submit">Add</button>
+        </form>
+        <button id="quick-reset" class="quick-reset" type="button">Reset to defaults</button>
+      </div>
+    </section>
+    <section class="quick-sites-section" aria-label="Global chat">
+      <div class="section-heading"><div><span class="eyebrow">EVERYONE HERE</span><h2>Global chat</h2></div></div>
+      <div class="chat-card">
+        <div id="chat-list" class="chat-list"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-name" type="text" maxlength="24" placeholder="Anonymous" autocomplete="off" />
+          <input id="chat-body" type="text" maxlength="300" placeholder="Message" autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+        <p class="chat-note">Latest 100 messages, kept in memory only and cleared when the server restarts. <span id="chat-status" aria-live="polite"></span></p>
+      </div>
     </section>
     <section class="quick-sites-section" aria-label="Bookmarks">
       <div class="section-heading"><div><span class="eyebrow">SAVED</span><h2>Bookmarks</h2></div></div>
@@ -45,8 +66,9 @@
   </div>
   <script src="/assets/js/vendor.js"></script>
   <script src="assets/js/search.js?v=6"></script>
-  <script src="/assets/js/library.js?v=2"></script>
+  <script src="/assets/js/library.js?v=3"></script>
   <script src="/assets/js/home.js"></script>
+  <script src="/assets/js/chat.js"></script>
   <script src="./assets/ultraviolet/uv.bundle.js"></script>
   <script src="./assets/ultraviolet/uv.config.js"></script>
   <script src="/assets/scramjet/scramjet.all.js"></script>

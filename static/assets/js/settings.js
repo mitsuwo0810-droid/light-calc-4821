@@ -174,6 +174,15 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("ab-settings-switch").checked = true;
   }
 
+  const showUrlSwitch = document.getElementById("show-url-switch");
+  if (showUrlSwitch) {
+    showUrlSwitch.checked = store.get("showUrl") === "true";
+    showUrlSwitch.addEventListener("change", function () {
+      if (this.checked) store.set("showUrl", "true");
+      else store.remove("showUrl");
+    });
+  }
+
   const shellSwitch = document.getElementById("shell-settings-switch");
   shellSwitch.checked = store.get("shell") === "true";
   shellSwitch.addEventListener("change", function () {

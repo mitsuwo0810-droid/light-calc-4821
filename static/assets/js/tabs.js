@@ -133,11 +133,20 @@ const addressBar = (() => {
     return window.laceTitle ? window.laceTitle(url, false) : url;
   }
 
+  // Page URLs are hidden by default: the address bar shows a neutral
+  // label instead of the real URL. Focusing the bar reveals it for
+  // editing, and the "showUrl" setting restores always-visible URLs.
+  function showUrlEnabled() {
+    try { return store.get("showUrl") === "true"; } catch { return false; }
+  }
+
   function renderAddress() {
     const input = addrInput();
     if (!input) return;
     if (!addressValue) input.value = "";
-    else input.value = addressEditing ? addressValue : laceKeywords(addressValue);
+    else if (addressEditing) input.value = addressValue;
+    else if (showUrlEnabled() || addressValue.startsWith("interstellar://")) input.value = laceKeywords(addressValue);
+    else input.value = "でんたく";
   }
 
   function setAddress(url) {
@@ -606,7 +615,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const page = addressBar.internalPageOf(newIframe);
       try {
         const title = newIframe.contentDocument?.title;
-        tabTitle.textContent = addressBar.laceKeywords(page ? page.title : title && title.length > 1 ? title : "New Tab");
+        const showTitle = page || store.get("showUrl") === "true";
+        tabTitle.textContent = addressBar.laceKeywords(page ? page.title : showTitle && title && title.length > 1 ? title : "でんたく");
 
         newIframe.contentWindow.open = url => {
           const blank = !url || url === "about:blank";
