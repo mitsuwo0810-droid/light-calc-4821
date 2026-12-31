@@ -172,6 +172,7 @@ body.center #search-form::before,body.center #search-form::after{content:none}
 .chat-list{max-height:280px;overflow-y:auto;display:grid;gap:6px;margin-bottom:12px}
 .chat-msg{font-size:14px;line-height:1.5;word-break:break-word;text-align:left}
 .chat-msg strong{color:#7dd3fc}.chat-msg.admin strong{color:#fbbf24}
+.chat-msg.system{color:var(--text-muted)}.chat-msg.system strong{color:var(--text-muted)}
 .chat-msg time{color:var(--text-muted);font-size:11px;margin-left:6px}
 .chat-form{display:flex;gap:8px;flex-wrap:wrap}
 #chat-name{flex:0 1 150px}#chat-body{flex:1 1 200px}

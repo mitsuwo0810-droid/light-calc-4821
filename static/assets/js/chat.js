@@ -23,7 +23,7 @@
     }
     for (const m of messages) {
       const row = document.createElement("div");
-      row.className = "chat-msg" + (m.admin ? " admin" : "");
+      row.className = "chat-msg" + (m.system ? " system" : m.admin ? " admin" : "");
       const name = document.createElement("strong");
       name.textContent = m.name;
       const time = document.createElement("time");

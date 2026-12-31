@@ -199,6 +199,20 @@ async function startNodeServer() {
     if (chatMessages.length > 100) chatMessages.splice(0, chatMessages.length - 100);
     return msg;
   };
+  // Seed an explanatory system message so an empty chat (fresh start or
+  // after an admin clear) still tells users this chat is temporary.
+  const chatSeed = () => {
+    chatMessages.length = 0;
+    chatMessages.push({
+      id: ++chatSeq,
+      name: "システム",
+      body: "これは一時チャットです。直近100件だけ残り、サーバーが再起動すると消えます。",
+      admin: false,
+      system: true,
+      at: Date.now(),
+    });
+  };
+  chatSeed();
   const chatClean = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
   app.get("/api/chat", (req, res) => {
     if (!gateAuthed(req)) return res.status(401).json({ ok: false });
@@ -230,7 +244,7 @@ async function startNodeServer() {
     const ok = adminAuthed(req);
     if (ok === null) return res.status(404).json({ ok: false });
     if (!ok) return res.status(401).json({ ok: false });
-    chatMessages.length = 0;
+    chatSeed();
     res.json({ ok: true });
   });
 
@@ -297,7 +311,7 @@ async function startNodeServer() {
       table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:first-child{color:#94a3b8}
       a{color:#7dd3fc;text-decoration:none;margin-right:14px}a:hover{text-decoration:underline}
       #chat-list{max-height:320px;overflow-y:auto;display:grid;gap:6px;margin:10px 0}
-      .chat-msg{font-size:14px;line-height:1.5;word-break:break-word}.chat-msg b{color:#7dd3fc}.chat-msg.admin b{color:#fbbf24}
+      .chat-msg{font-size:14px;line-height:1.5;word-break:break-word}.chat-msg b{color:#7dd3fc}.chat-msg.admin b{color:#fbbf24}.chat-msg.system{color:#94a3b8}.chat-msg.system b{color:#94a3b8}
       .chat-msg time{color:#64748b;font-size:11px;margin-left:6px}.chat-note{color:#94a3b8;font-size:12px}
       #chat-form{display:flex;gap:8px}#chat-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e9f5;padding:9px 12px;font:inherit}
       button{background:linear-gradient(90deg,#2563eb,#06b6d4);border:0;border-radius:10px;color:#fff;padding:9px 16px;font:inherit;cursor:pointer}
@@ -322,7 +336,7 @@ async function startNodeServer() {
       <form id="chat-form"><input id="chat-input" maxlength="300" placeholder="管理者として投稿" autocomplete="off"><button type="submit">送信</button><button type="button" id="chat-clear">全削除</button></form></div>
       <script>
       const chatList=document.getElementById("chat-list");
-      function renderChat(messages){chatList.textContent="";for(const m of messages){const row=document.createElement("div");row.className="chat-msg"+(m.admin?" admin":"");const name=document.createElement("b");name.textContent=m.name;const time=document.createElement("time");time.textContent=new Date(m.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});const body=document.createElement("span");body.textContent=" "+m.body;row.append(name,time,body);chatList.append(row);}chatList.scrollTop=chatList.scrollHeight;}
+      function renderChat(messages){chatList.textContent="";for(const m of messages){const row=document.createElement("div");row.className="chat-msg"+(m.system?" system":m.admin?" admin":"");const name=document.createElement("b");name.textContent=m.name;const time=document.createElement("time");time.textContent=new Date(m.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});const body=document.createElement("span");body.textContent=" "+m.body;row.append(name,time,body);chatList.append(row);}chatList.scrollTop=chatList.scrollHeight;}
       async function loadChat(){try{const r=await fetch("/api/chat/admin");if(r.ok)renderChat((await r.json()).messages||[]);}catch{}}
       loadChat();setInterval(()=>{if(!document.hidden)loadChat();},4000);
       document.getElementById("chat-form").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chat-input");const body=input.value.trim();if(!body)return;input.value="";await fetch("/api/chat/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});loadChat();});
