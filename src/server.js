@@ -234,6 +234,46 @@ async function startNodeServer() {
     res.json({ ok: true });
   });
 
+  // Global theme: set from /control, applied to every user in place of
+  // their own saved theme. In-memory only (cleared on restart). Names
+  // match the settings dropdown / main.js theme map ("default" = the
+  // built-in look, still forced on everyone until cleared).
+  const GLOBAL_THEMES = [
+    ["default", "既定"], ["black", "黒"], ["midnight", "ミッドナイト"],
+    ["tokyo", "Tokyo Night"], ["sky", "空"], ["arctic", "北極"],
+    ["forest", "森"], ["rose", "ローズ"], ["retro", "レトロ"],
+    ["neon", "ネオン"], ["ocean", "深海"], ["synthwave", "シンセウェーブ"],
+    ["light", "ライト"], ["cream", "クリーム"], ["parchment", "羊皮紙"],
+    ["red", "赤"], ["orange", "オレンジ"], ["yellow", "黄"],
+    ["green", "緑"], ["turquoise", "ターコイズ"], ["blue", "青"],
+    ["purple", "紫"], ["pink", "ピンク"],
+    ["pastelRed", "パステル赤"], ["pastelOrange", "パステルオレンジ"],
+    ["pastelYellow", "パステル黄"], ["pastelGreen", "パステル緑"],
+    ["pastelTurquoise", "パステルターコイズ"], ["pastelBlue", "パステル青"],
+    ["pastelPurple", "パステル紫"], ["pastelPink", "パステルピンク"],
+    ["mocha", "Mocha"], ["macchiato", "Macchiato"],
+    ["frappe", "Frappe"], ["latte", "Latte"],
+  ];
+  let globalTheme = null;
+  app.get("/api/theme", (req, res) => {
+    if (!gateAuthed(req)) return res.status(401).json({ ok: false });
+    res.set("Cache-Control", "no-store").json({ ok: true, theme: globalTheme });
+  });
+  app.post("/api/theme/admin", express.json({ limit: "4kb" }), (req, res) => {
+    const ok = adminAuthed(req);
+    if (ok === null) return res.status(404).json({ ok: false });
+    if (!ok) return res.status(401).json({ ok: false });
+    const theme = req.body?.theme;
+    if (theme === null || theme === undefined || theme === "") {
+      globalTheme = null;
+    } else if (typeof theme === "string" && GLOBAL_THEMES.some(([name]) => name === theme)) {
+      globalTheme = theme;
+    } else {
+      return res.status(400).json({ ok: false, error: "unknown theme" });
+    }
+    res.set("Cache-Control", "no-store").json({ ok: true, theme: globalTheme });
+  });
+
   app.get("/control", (req, res) => {
     const ok = adminAuthed(req);
     if (ok === null) return res.status(404).type("text").send("Not found");
@@ -246,6 +286,9 @@ async function startNodeServer() {
     const up = Math.floor(process.uptime());
     const envRows = ["ACCESS_PASSPHRASE", "SESSION_SECRET", "ADMIN_USER", "ADMIN_PASS", "PORT", "NODE_ENV"]
       .map(k => `<tr><td>${k}</td><td>${process.env[k] ? "設定済み" : "未設定"}</td></tr>`).join("");
+    const themeLabel = name => (GLOBAL_THEMES.find(([n]) => n === name) || [])[1] || name;
+    const themeOptions = GLOBAL_THEMES
+      .map(([name, label]) => `<option value="${name}"${name === globalTheme ? " selected" : ""}>${label} (${name})</option>`).join("");
     res.setHeader("Cache-Control", "no-store");
     res.type("html").send(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>でんたく</title><style>
       body{margin:0;min-height:100vh;background:#080b13;color:#e5e9f5;font-family:system-ui,sans-serif;background-image:radial-gradient(60% 50% at 20% 0%,rgba(37,99,235,.35),transparent),radial-gradient(50% 40% at 90% 10%,rgba(6,182,212,.25),transparent)}
@@ -258,7 +301,9 @@ async function startNodeServer() {
       .chat-msg time{color:#64748b;font-size:11px;margin-left:6px}.chat-note{color:#94a3b8;font-size:12px}
       #chat-form{display:flex;gap:8px}#chat-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e9f5;padding:9px 12px;font:inherit}
       button{background:linear-gradient(90deg,#2563eb,#06b6d4);border:0;border-radius:10px;color:#fff;padding:9px 16px;font:inherit;cursor:pointer}
-      #chat-clear{background:rgba(255,255,255,.08);color:#fca5a5}</style></head><body><main>
+      #chat-clear{background:rgba(255,255,255,.08);color:#fca5a5}
+      #theme-form{display:flex;gap:8px;flex-wrap:wrap}#theme-select{flex:1;min-width:180px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e9f5;padding:9px 12px;font:inherit}
+      #theme-select option{color:#111}#theme-reset{background:rgba(255,255,255,.08);color:#e5e9f5}</style></head><body><main>
       <h1>Sonsi<span>Search</span> Control</h1>
       <div class="card"><table>
       <tr><td>稼働時間</td><td>${Math.floor(up / 3600)}時間 ${Math.floor(up % 3600 / 60)}分 ${up % 60}秒</td></tr>
@@ -267,6 +312,10 @@ async function startNodeServer() {
       <tr><td>電卓ゲート</td><td>${GATE_PASS ? "有効" : "無効（合言葉未設定）"}</td></tr>
       </table></div>
       <div class="card"><table>${envRows}</table></div>
+      <div class="card"><h2 style="margin:0">全ユーザーのテーマ</h2>
+      <p class="chat-note">適用すると全ユーザーの画面がこのテーマになります（各自の設定より優先）。メモリに保持するため、サーバー再起動で未設定に戻ります。</p>
+      <p>現在の設定: <b id="theme-current">${globalTheme ? `${themeLabel(globalTheme)} (${globalTheme})` : "未設定（各自の設定）"}</b></p>
+      <form id="theme-form"><select id="theme-select">${themeOptions}</select><button type="submit">適用</button><button type="button" id="theme-reset">各自の設定に戻す</button></form></div>
       <div class="card"><h2 style="margin:0">グローバルチャット</h2>
       <p class="chat-note">直近100件をメモリに保持します。サーバー再起動で消えます。</p>
       <div id="chat-list"></div>
@@ -278,6 +327,9 @@ async function startNodeServer() {
       loadChat();setInterval(()=>{if(!document.hidden)loadChat();},4000);
       document.getElementById("chat-form").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chat-input");const body=input.value.trim();if(!body)return;input.value="";await fetch("/api/chat/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});loadChat();});
       document.getElementById("chat-clear").addEventListener("click",async()=>{if(!confirm("チャットを全て削除しますか？"))return;await fetch("/api/chat",{method:"DELETE"});loadChat();});
+      async function setTheme(theme){const r=await fetch("/api/theme/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({theme})});if(r.ok){const d=await r.json();document.getElementById("theme-current").textContent=d.theme?d.theme:"未設定（各自の設定）";}}
+      document.getElementById("theme-form").addEventListener("submit",e=>{e.preventDefault();setTheme(document.getElementById("theme-select").value);});
+      document.getElementById("theme-reset").addEventListener("click",()=>setTheme(null));
       </script>
       <div class="card"><a href="/">トップ</a><a href="/notes">Home</a><a href="/math">Browser</a><a href="/memo">Settings</a><a href="/diagnostics.html">接続診断</a><a href="/healthz">healthz</a></div>
       </main></body></html>`);

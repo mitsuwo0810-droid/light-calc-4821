@@ -110,6 +110,21 @@
   window.applyTheme = applyTheme;
   applyTheme(themeid);
 
+  // Global theme set by the admin from /control overrides the user's own
+  // saved theme. Applied after the local one to avoid blocking first
+  // paint; on any failure the local theme simply stays.
+  window.globalTheme = null;
+  fetch("/api/theme", { credentials: "same-origin" })
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (data && typeof data.theme === "string" && data.theme) {
+        window.globalTheme = data.theme;
+        applyTheme(data.theme);
+        window.dispatchEvent(new CustomEvent("global-theme", { detail: data.theme }));
+      }
+    })
+    .catch(() => {});
+
   const PROXY_KEY = "proxy";
   const ALLOWED = ["uv", "sj"];
   const DEFAULT = "sj";

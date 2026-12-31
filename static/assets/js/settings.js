@@ -196,6 +196,17 @@ document.addEventListener("DOMContentLoaded", () => {
   themeDropdown.addEventListener("change", function () {
     themeChange(this);
   });
+  // When the admin has set a global theme it wins over the dropdown;
+  // the choice is still saved and takes effect once it is cleared.
+  const showGlobalThemeNote = () => {
+    const note = document.getElementById("global-theme-note");
+    if (!note || !window.globalTheme) return;
+    const label = themeDropdown.querySelector(`option[value="${window.globalTheme}"]`)?.textContent || window.globalTheme;
+    note.textContent = `現在、管理者が全ユーザー共通のテーマ「${label}」を適用中です。ここでの選択は保存されますが、表示には反映されません。`;
+    note.hidden = false;
+  };
+  showGlobalThemeNote();
+  window.addEventListener("global-theme", showGlobalThemeNote);
 
   const bgDropdown = document.getElementById("background-dropdown");
   const gradientRow = document.getElementById("gradient-style-row");
@@ -744,7 +755,8 @@ function themeChange(selectElement) {
   } else {
     store.set("theme", value);
   }
-  window.applyTheme?.(value);
+  // Saved either way; while a global theme is active it stays on screen.
+  window.applyTheme?.(window.globalTheme || value);
 }
 
 function openAboutBlank() {
